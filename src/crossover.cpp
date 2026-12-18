@@ -1,8 +1,8 @@
-#include "crossover.hpp"
-#include "city.hpp"
-#include "distance.hpp"
-#include "edge.hpp"
-#include "tour.hpp"
+#include "tsp_eax_ga/crossover.hpp"
+#include "tsp_eax_ga/city.hpp"
+#include "tsp_eax_ga/distance.hpp"
+#include "tsp_eax_ga/edge.hpp"
+#include "tsp_eax_ga/tour.hpp"
 
 #include <algorithm>
 #include <array>
@@ -29,8 +29,8 @@ Crossover::Edges Crossover::get_edges(const Tour &tour) {
     Edges edges;
     edges.reserve(tour.size());
 
-    for (std::size_t from_idx = 0, N = tour.size(); from_idx < N; from_idx++) {
-        std::size_t to_idx = (from_idx + 1) % N;
+    for (std::size_t from_idx = 0; from_idx < tour.size(); from_idx++) {
+        std::size_t to_idx = (from_idx + 1) % tour.size();
 
         edges.push_back({tour[from_idx], tour[to_idx]});
     }
@@ -43,7 +43,7 @@ Crossover::EdgeKey Crossover::normalize_edge(const Edge &edge) {
 }
 
 std::size_t Crossover::TaggedEdgeHash::operator()(const TaggedEdge &te) const noexcept {
-    std::size_t seed = EdgeHash{}(normalize_edge(te.edge));
+    auto seed = EdgeHash{}(normalize_edge(te.edge));
     boost::hash_combine(seed, static_cast<int>(te.parent));
 
     return seed;
@@ -61,7 +61,7 @@ bool Crossover::contains_edge(const EdgeSet &edge_set, const Edge &edge) {
 Crossover::EdgeSet Crossover::build_edge_set(const Edges &edges) {
     EdgeSet edge_set;
 
-    for (const Edge &edge : edges) {
+    for (const auto &edge : edges) {
         edge_set.insert(normalize_edge(edge));
     }
 
@@ -70,12 +70,12 @@ Crossover::EdgeSet Crossover::build_edge_set(const Edges &edges) {
 
 Crossover::Edges Crossover::get_unique_edges(const Edges &src, const Edges &other) {
 
-    EdgeSet other_set = build_edge_set(other);
+    auto other_set = build_edge_set(other);
 
     Edges unique_edges;
     unique_edges.reserve(src.size());
 
-    for (const Edge &edge : src) {
+    for (const auto &edge : src) {
         if (!contains_edge(other_set, edge)) {
             unique_edges.push_back(edge);
         }
@@ -86,15 +86,14 @@ Crossover::Edges Crossover::get_unique_edges(const Edges &src, const Edges &othe
 
 Crossover::TaggedEdges Crossover::tag_edges_with_parent(const Edges &edges_a,
                                                         const Edges &edges_b) {
-
     TaggedEdges edges;
     edges.reserve(edges_a.size() + edges_b.size());
 
-    for (const Edge &edge : edges_a) {
+    for (const auto &edge : edges_a) {
         edges.push_back({edge, Parent::A});
     }
 
-    for (const Edge &edge : edges_b) {
+    for (const auto &edge : edges_b) {
         edges.push_back({edge, Parent::B});
     }
 
@@ -104,7 +103,7 @@ Crossover::TaggedEdges Crossover::tag_edges_with_parent(const Edges &edges_a,
 Crossover::AbGraph Crossover::build_ab_graph(const TaggedEdges &edges, std::size_t num_cities) {
     AbGraph graph(num_cities);
 
-    for (const TaggedEdge &edge : edges) {
+    for (const auto &edge : edges) {
         // Store each edge for both endpoints
         // so the graph can be traversed from either city
         graph[edge.edge.from].push_back(edge);
@@ -122,7 +121,7 @@ Crossover::TaggedEdgeSet Crossover::build_unused_edges_set(const TaggedEdges &ed
     TaggedEdgeSet unused_edges;
     unused_edges.reserve(edges.size());
 
-    for (const TaggedEdge &edge : edges) {
+    for (const auto &edge : edges) {
         unused_edges.insert(edge);
     }
 
@@ -133,11 +132,10 @@ Crossover::AbCycles Crossover::build_ab_cycles(const AbGraph &graph, const Tagge
 
     AbCycles cycles;
 
-    TaggedEdgeSet unused_edges = build_unused_edges_set(edges);
+    auto unused_edges = build_unused_edges_set(edges);
 
     while (!unused_edges.empty()) {
-        auto it = unused_edges.begin();
-        TaggedEdge start_edge = *it;
+        TaggedEdge *start_edge = unused_edges.begin();
 
         std::size_t start_city = start_edge.edge.from;
         const Parent first_parent = start_edge.parent;
@@ -158,10 +156,10 @@ Crossover::AbCycles Crossover::build_ab_cycles(const AbGraph &graph, const Tagge
 
             Parent expected_parent = (curr_edge.parent == Parent::A) ? Parent::B : Parent::A;
 
-            // Track whether an adequate edge (one which is unused and of expected parent from
-            // `curr_city`) was found
+            // Track whether an adequate edge (one which is unused and of expected
+            // parent from `curr_city`) was found
             bool found_next = false;
-            for (const TaggedEdge &edge : graph[curr_city]) {
+            for (const auto &edge : graph[curr_city]) {
                 if (edge.parent != expected_parent || !unused_edges.contains(edge)) {
                     continue;
                 }
@@ -172,8 +170,8 @@ Crossover::AbCycles Crossover::build_ab_cycles(const AbGraph &graph, const Tagge
             }
 
             if (!found_next) {
-                throw std::logic_error(
-                    "AB-cycle failed to close: dead end before returning to start city");
+                throw std::logic_error("AB-cycle failed to close: dead end before "
+                                       "returning to start city");
             }
         }
 
@@ -188,7 +186,7 @@ Crossover::AbCycleWeights Crossover::build_ab_cycle_weights(const AbCycles &cycl
 
     AbCycleWeights weights;
 
-    const std::size_t num_cycles = cycles.size();
+    const auto num_cycles = cycles.size();
 
     weights.shared_cities_total.assign(num_cycles, 0);
     weights.shared_cities_between.assign(num_cycles, std::vector<int>(num_cycles, 0));
@@ -196,13 +194,13 @@ Crossover::AbCycleWeights Crossover::build_ab_cycle_weights(const AbCycles &cycl
     std::vector<std::array<int, 2>> owning_cycle(num_cities, {-1, -1});
 
     for (std::size_t i = 0; i < num_cycles; i++) {
-        for (const TaggedEdge &te : cycles[i]) {
+        for (const auto &te : cycles[i]) {
 
             if (te.parent != Parent::A) {
                 continue;
             }
 
-            for (std::size_t city : {te.edge.from, te.edge.to}) {
+            for (const auto city : {te.edge.from, te.edge.to}) {
                 if (owning_cycle[city][0] == -1) {
                     owning_cycle[city][0] = static_cast<int>(i);
                 }
@@ -214,9 +212,10 @@ Crossover::AbCycleWeights Crossover::build_ab_cycle_weights(const AbCycles &cycl
         }
     }
 
-    for (std::size_t city = 0; city < num_cities; city++) {
-        int cycle_a = owning_cycle[city][0];
-        int cycle_b = owning_cycle[city][1];
+    for (const auto city : {te.edge.from, te.edge.to}) {
+        if (owning_cycle[city][0] == -1) {
+            owning_cycle[city][0] = static_cast<int>(i);
+        }
 
         if (cycle_a == -1 || cycle_b == -1 || cycle_a == cycle_b) {
             continue;
@@ -237,14 +236,14 @@ Crossover::improve_e_set(std::size_t anchor_cycle_idx,
                          const std::vector<std::size_t> &initial_cycles_idxs,
                          const std::vector<int> &shared_cities_total,
                          const std::vector<std::vector<int>> &shared_cities_between,
-                         int max_stagnant_iters,
-                         int max_frozen_iters) {
+                         int max_stagnant_iters, int max_frozen_iters) {
 
-    const std::size_t num_cycles = shared_cities_total.size();
+    const auto num_cycles = shared_cities_total.size();
 
-    // "Freeze" cycle when flipped for `max_frozen_iters` iterations, preventing it from being
-    // immediately flipped back over again (cycles flipped had the highest score among the other
-    // cycles, this prevents then from naturally getting reverse-flipped countless times)
+    // "Freeze" cycle when flipped for `max_frozen_iters` iterations, preventing
+    // it from being immediately flipped back over again (cycles flipped had the
+    // highest score among the other cycles, this prevents then from naturally
+    // getting reverse-flipped countless times)
     std::vector<int> freeze_iters_left(num_cycles, 0);
 
     // `is_used[i]`: whether cycle `i` is currently in the E-set
@@ -255,11 +254,12 @@ Crossover::improve_e_set(std::size_t anchor_cycle_idx,
     // For cycle `i`: total number of boundary-cities shared with
     // every currently-selected/used cycle in the E-set summed together
     // `shared_cities_with_selected[i]` =
-    // sum over each selected (used in the E-set) cycle `s` of `shared_cities_between[i][s]`
+    // sum over each selected (used in the E-set) cycle `s` of
+    // `shared_cities_between[i][s]`
     std::vector<int> shared_cities_with_selected(num_cycles, 0);
 
-    // Adds cycle `added_idx` to the E-set and updates its dependent states, `remove_cycle` exact
-    // inverse
+    // Adds cycle `added_idx` to the E-set and updates its dependent states,
+    // `remove_cycle` exact inverse
     auto add_cycle = [&](std::size_t added_idx) {
         is_used[added_idx] = true;
 
@@ -271,8 +271,8 @@ Crossover::improve_e_set(std::size_t anchor_cycle_idx,
         }
     };
 
-    // Removes cycle `removed_idx` from the E-set and updates its dependent states, `add_cycle`
-    // exact inverse
+    // Removes cycle `removed_idx` from the E-set and updates its dependent
+    // states, `add_cycle` exact inverse
     auto remove_cycle = [&](std::size_t removed_idx) {
         is_used[removed_idx] = false;
 
@@ -285,18 +285,18 @@ Crossover::improve_e_set(std::size_t anchor_cycle_idx,
     };
 
     // Build later-improved, initial E-set
-    for (std::size_t i : initial_cycles_idxs) {
+    for (const auto i : initial_cycles_idxs) {
         add_cycle(i);
     }
 
     std::vector<bool> best_is_used = is_used;
     int consecutive_stagnant_iter_count = 0;
-    int best_conflicting_cities_count = conflicting_cities_count;  // The lower - the better
+    int best_conflicting_cities_count = conflicting_cities_count; // The lower - the better
 
     while (consecutive_stagnant_iter_count < max_stagnant_iters) {
 
         // Update freeze-iterations passed each iteration for all cycles
-        for (std::size_t i = 0; i < num_cycles; i++) {
+        for (const auto i : initial_cycles_idxs) {
             freeze_iters_left[i]--;
         }
 
@@ -312,7 +312,6 @@ Crossover::improve_e_set(std::size_t anchor_cycle_idx,
         };
 
         for (std::size_t i = 0; i < num_cycles; i++) {
-
             if (i == anchor_cycle_idx || freeze_iters_left[i] > 0) {
                 continue;
             }
@@ -333,7 +332,8 @@ Crossover::improve_e_set(std::size_t anchor_cycle_idx,
         }
 
         // Apply move which scan found best
-        // No valid candidate found, no move to apply - only anchor cycle is left in the E-set
+        // No valid candidate found, no move to apply - only anchor cycle is left in
+        // the E-set
         if (!best_cand_idx) {
             break;
         }
@@ -349,7 +349,8 @@ Crossover::improve_e_set(std::size_t anchor_cycle_idx,
         // "Freeze" the just-added cycle so it doesn't get instantly reverse-flipped
         freeze_iters_left[*best_cand_idx] = max_frozen_iters;
 
-        // Check if iteration set new record for lowest (best) `conflicting_cities_count`
+        // Check if iteration set new record for lowest (best)
+        // `conflicting_cities_count`
         if (conflicting_cities_count < best_conflicting_cities_count) {
             consecutive_stagnant_iter_count = 0;
             best_conflicting_cities_count = conflicting_cities_count;
@@ -376,30 +377,28 @@ std::vector<int> Crossover::get_cycle_half_edge_counts(const AbCycles &cycles) {
     std::vector<int> cycle_half_edge_counts;
     cycle_half_edge_counts.reserve(cycles.size());
 
-    for (const AbCycle &cycle : cycles) {
+    for (const auto &cycle : cycles) {
         cycle_half_edge_counts.push_back(static_cast<int>(cycle.size()) / 2);
     }
 
     return cycle_half_edge_counts;
 }
 
-Crossover::ESet Crossover::select_e_set(const AbCycles &cycles,
-                                        const AbCycleWeights &weights,
+Crossover::ESet Crossover::select_e_set(const AbCycles &cycles, const AbCycleWeights &weights,
                                         const std::vector<int> &cycle_half_edge_counts,
                                         std::mt19937_64 &rng) {
-
     if (cycles.empty()) {
         return {};
     }
 
     std::uniform_int_distribution<int> distrib(0, static_cast<int>(cycles.size() - 1));
-    std::size_t anchor_cycle_idx = distrib(rng);
+    auto anchor_cycle_idx = distrib(rng);
 
     std::vector<std::size_t> initial_cycles_idxs = {anchor_cycle_idx};
 
     std::uniform_int_distribution<int> coin_flip(0, 1);
 
-    for (std::size_t i = 0, N = cycles.size(); i < N; i++) {
+    for (std::size_t i = 0; i < cycles.size(); i++) {
 
         // Skip already added anchor cycle
         if (anchor_cycle_idx == i) {
@@ -407,7 +406,7 @@ Crossover::ESet Crossover::select_e_set(const AbCycles &cycles,
         }
 
         bool shares_city_with_anchor =
-            weights.shared_cities_between[anchor_cycle_idx][i] > 0;  // "Touches" anchor cycle
+            weights.shared_cities_between[anchor_cycle_idx][i] > 0; // "Touches" anchor cycle
         bool is_smaller_than_anchor =
             cycle_half_edge_counts[anchor_cycle_idx] > cycle_half_edge_counts[i];
 
@@ -416,15 +415,12 @@ Crossover::ESet Crossover::select_e_set(const AbCycles &cycles,
         }
     }
 
-    std::vector<int> best_indices = improve_e_set(anchor_cycle_idx,
-                                                  initial_cycles_idxs,
-                                                  weights.shared_cities_total,
-                                                  weights.shared_cities_between,
-                                                  MAX_CONSECUTIVE_STAGNANT_ITERS,
-                                                  MAX_FROZEN_ITERS);
+    auto best_indices = improve_e_set(anchor_cycle_idx, initial_cycles_idxs,
+                                      weights.shared_cities_total, weights.shared_cities_between,
+                                      MAX_CONSECUTIVE_STAGNANT_ITERS, MAX_FROZEN_ITERS);
 
     ESet e_set;
-    for (std::size_t idx : best_indices) {
+    for (const auto idx : best_indices) {
         e_set.push_back(cycles[idx]);
     }
 
@@ -433,11 +429,11 @@ Crossover::ESet Crossover::select_e_set(const AbCycles &cycles,
 
 Crossover::EdgeSet Crossover::build_initial_offspring_edges(const Edges &edges_a,
                                                             const ESet &e_set) {
-    EdgeSet initial_offspring_edges = build_edge_set(edges_a);
+    auto initial_offspring_edges = build_edge_set(edges_a);
 
-    for (const AbCycle &cycle : e_set) {
+    for (const auto &cycle : e_set) {
 
-        for (const TaggedEdge &te : cycle) {
+        for (const auto &te : cycle) {
 
             if (te.parent == Parent::A) {
                 initial_offspring_edges.erase(normalize_edge(te.edge));
@@ -457,7 +453,7 @@ Crossover::Subtours Crossover::decompose_edges_into_subtours(const EdgeSet &init
 
     // Build an adjacency graph to find out which are which neighbors
     // to walk down the list of edges (`initial_offspring_edges`)
-    for (const EdgeKey &edge : initial_offspring_edges) {
+    for (const auto &edge : initial_offspring_edges) {
         adj[edge.first].push_back(edge.second);
         adj[edge.second].push_back(edge.first);
     }
@@ -470,7 +466,7 @@ Crossover::Subtours Crossover::decompose_edges_into_subtours(const EdgeSet &init
     Subtours subtours;
 
     // Search for new subtours to retrieve
-    for (std::size_t city = 0, N = num_cities; city < N; city++) {
+    for (std::size_t city = 0; city < num_cities; city++) {
 
         // An unvisited city marks the start of a new subtour
         if (is_visited[city]) {
@@ -481,7 +477,7 @@ Crossover::Subtours Crossover::decompose_edges_into_subtours(const EdgeSet &init
         is_visited[city] = true;
         std::size_t start_city = city;
         std::size_t prev_city = start_city;
-        std::size_t curr_city = adj[start_city][0];  // The next city, start city's neighbor
+        std::size_t curr_city = adj[start_city][0]; // The next city, start city's neighbor
 
         Edges subtour;
 
@@ -508,7 +504,7 @@ Crossover::Subtours Crossover::decompose_edges_into_subtours(const EdgeSet &init
 std::size_t Crossover::get_shortest_subtour_idx(const Subtours &subtours) {
     std::size_t shortest_subtour_idx = 0;
 
-    for (std::size_t i = 1, N = subtours.size(); i < N; i++) {
+    for (std::size_t i = 1; i < subtours.size(); i++) {
         if (subtours[i].size() < subtours[shortest_subtour_idx].size()) {
             shortest_subtour_idx = i;
         }
@@ -519,34 +515,35 @@ std::size_t Crossover::get_shortest_subtour_idx(const Subtours &subtours) {
 
 Crossover::Edges Crossover::merge_subtours_to_tour(Subtours subtours, const Cities &cities) {
     while (subtours.size() > 1) {
-        const std::size_t shortest_subtour_idx = get_shortest_subtour_idx(subtours);
+        const auto shortest_subtour_idx = get_shortest_subtour_idx(subtours);
 
         // Smallest found subtours' distance cost-change (`link_cost - cut_cost`)
         // of cutting edges 1&2, and linking edges 3&4
         double best_cost_change = std::numeric_limits<double>::infinity();
 
         // The 4 edges which achieve the smallest (best) distance cost-change,
-        // edges 1&2 to remove from `subtours`, `edge3`/`edge4` to add to the subtours
+        // edges 1&2 to remove from `subtours`, `edge3`/`edge4` to add to the
+        // subtours
         Edge best_edge1 = {}, best_edge2 = {}, best_edge3 = {}, best_edge4 = {};
 
         // Index of the subtour containing the winning `edge2`,
-        // `subtours[best_cand_idx]` to be merged with `subtours[shortest_subtour_idx]`
-        // once the search completes
+        // `subtours[best_cand_idx]` to be merged with
+        // `subtours[shortest_subtour_idx]` once the search completes
         std::size_t best_cand_idx = 0;
 
-        for (std::size_t i = 0, N = subtours.size(); i < N; i++) {
+        for (std::size_t i = 0; i < subtours.size(); i++) {
             if (i == shortest_subtour_idx) {
                 continue;
             }
 
             // 1st edge (e) - derived from: each edge over the shortest subtour
-            for (const Edge &edge1 : subtours[shortest_subtour_idx]) {
+            for (const auto &edge1 : subtours[shortest_subtour_idx]) {
                 // 2nd edge (e') - derived from: each edge over other subtours
                 // (excluding shortest subtour)
-                for (const Edge &edge2 : subtours[i]) {
+                for (const auto &edge2 : subtours[i]) {
 
-                    // 3rd, 4th edges (e'', e''') - constructed from: length-wise cheapest edges 1&2
-                    // merge
+                    // 3rd, 4th edges (e'', e''') - constructed from: length-wise cheapest
+                    // edges 1&2 merge
                     const Edge edge3_a = {edge1.from, edge2.from};
                     const Edge edge4_a = {edge1.to, edge2.to};
 
@@ -613,21 +610,22 @@ Crossover::Edges Crossover::merge_subtours_to_tour(Subtours subtours, const Citi
         offspring_edges.push_back(best_edge3);
         offspring_edges.push_back(best_edge4);
 
-        // Update `subtours` to reflect the merge: replace one of merged pair with merged result,
-        // and remove the other from the pair
+        // Update `subtours` to reflect the merge: replace one of merged pair with
+        // merged result, and remove the other from the pair
 
         // Overwrite one of merged pair with the merged result
         subtours[shortest_subtour_idx] = std::move(offspring_edges);
 
         // Remove the other subtour from the merged pair
-        // (subtours' order doesn't matter - so we're able to swap end subtour with wanted subtour
-        // to erase, and erase end-element in O(1), this avoid `std::vector::erase`'s iterative O(n)
-        // slow approach)
+        // (subtours' order doesn't matter - so we're able to swap end subtour with
+        // wanted subtour to erase, and erase end-element in O(1), this avoid
+        // `std::vector::erase`'s iterative O(n) slow approach)
         std::swap(subtours[best_cand_idx], subtours.back());
         subtours.pop_back();
     }
 
-    // At this point, `subtours` only contains one final element - the type `Edges` tour
+    // At this point, `subtours` only contains one final element - the type
+    // `Edges` tour
     return std::move(subtours[0]);
 }
 
@@ -636,14 +634,14 @@ Tour Crossover::edges_to_tour(const Edges &tour_edges, std::size_t num_cities) {
 
     // Build an adjacency graph to find out which are which neighbors
     // to walk down `tour_edges`
-    for (const Edge &edge : tour_edges) {
+    for (const auto &edge : tour_edges) {
         adj[edge.from].push_back(edge.to);
         adj[edge.to].push_back(edge.from);
     }
 
     std::size_t start_city = tour_edges[0].from;
     std::size_t prev_city = start_city;
-    std::size_t curr_city = adj[start_city][0];  // The next city, start city's neighbor
+    std::size_t curr_city = adj[start_city][0]; // The next city, start city's neighbor
 
     Tour tour;
 
@@ -663,59 +661,55 @@ Tour Crossover::edges_to_tour(const Edges &tour_edges, std::size_t num_cities) {
     return tour;
 }
 
-Crossover::ParentPairData
-Crossover::init_crossover(const Tour &parent_a, const Tour &parent_b, const Cities &cities) {
+Crossover::ParentPairData Crossover::init_crossover(const Tour &parent_a, const Tour &parent_b,
+                                                    const Cities &cities) {
     // STEP 1: build temporary AB-graph to produce AB-cycles
 
-    Edges edges_a = get_edges(parent_a);
-    const Edges edges_b = get_edges(parent_b);
+    auto edges_a = get_edges(parent_a);
+    const auto edges_b = get_edges(parent_b);
 
-    const Edges edges_a_exclu = get_unique_edges(edges_a, edges_b);
-    const Edges edges_b_exclu = get_unique_edges(edges_b, edges_a);
+    const auto edges_a_exclu = get_unique_edges(edges_a, edges_b);
+    const auto edges_b_exclu = get_unique_edges(edges_b, edges_a);
 
-    const TaggedEdges tagged_edges = tag_edges_with_parent(edges_a_exclu, edges_b_exclu);
+    const auto tagged_edges = tag_edges_with_parent(edges_a_exclu, edges_b_exclu);
 
-    const AbGraph graph = build_ab_graph(tagged_edges, parent_a.size());
+    const auto graph = build_ab_graph(tagged_edges, parent_a.size());
 
     // STEP 2: produce AB-cycles from the AB-graph
 
-    AbCycles cycles = build_ab_cycles(graph, tagged_edges);
+    auto cycles = build_ab_cycles(graph, tagged_edges);
 
-    AbCycleWeights weights = build_ab_cycle_weights(cycles, cities.size());
+    auto weights = build_ab_cycle_weights(cycles, cities.size());
     std::vector<int> cycle_half_edge_counts = get_cycle_half_edge_counts(cycles);
 
-    return {std::move(edges_a),
-            std::move(cycles),
-            std::move(weights),
+    return {std::move(edges_a), std::move(cycles), std::move(weights),
             std::move(cycle_half_edge_counts)};
 }
 
-Tour Crossover::crossover(const AbCycles &cycles,
-                          const Edges &edges_a,
-                          const Cities &cities,
+Tour Crossover::crossover(const AbCycles &cycles, const Edges &edges_a, const Cities &cities,
                           const AbCycleWeights &weights,
-                          const std::vector<int> &cycle_half_edge_counts,
-                          std::mt19937_64 &rng) {
+                          const std::vector<int> &cycle_half_edge_counts, std::mt19937_64 &rng) {
 
-    // STEP 3: select a subset (E-set) of AB-cycles to form the E-set for the crossover operation
+    // STEP 3: select a subset (E-set) of AB-cycles to form the E-set for the
+    // crossover operation
 
-    const ESet e_set = select_e_set(cycles, weights, cycle_half_edge_counts, rng);
+    const auto e_set = select_e_set(cycles, weights, cycle_half_edge_counts, rng);
 
-    // STEP 4: Generate an intermediate solution from parent-A by removing the edges of E-set's
-    // A-edges and
+    // STEP 4: Generate an intermediate solution from parent-A by removing the
+    // edges of E-set's A-edges and
     //         adding the edges of E-set's B-edges
 
-    const EdgeSet initial_offspring_edges = build_initial_offspring_edges(edges_a, e_set);
+    const auto initial_offspring_edges = build_initial_offspring_edges(edges_a, e_set);
 
     // STEP 5: connect all sub-tours into a tour to generate a valid offspring
 
-    Subtours subtours = decompose_edges_into_subtours(initial_offspring_edges, cities.size());
+    auto subtours = decompose_edges_into_subtours(initial_offspring_edges, cities.size());
 
-    const Edges offspring_edges = merge_subtours_to_tour(std::move(subtours), cities);
+    const auto offspring_edges = merge_subtours_to_tour(std::move(subtours), cities);
 
-    Tour offspring = edges_to_tour(offspring_edges, cities.size());
+    const auto offspring = edges_to_tour(offspring_edges, cities.size());
 
     return offspring;
 }
 
-}  // namespace Eax
+} // namespace Eax

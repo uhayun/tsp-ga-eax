@@ -1,7 +1,6 @@
 cmake_minimum_required(VERSION 3.24)
-project(TSP-EAX-GA VERSION 1.00 LANGUAGES C CXX)  # C needed for vendoring whereami++.hpp - C++ wrapper of whereami.h
-set(CMAKE_CXX_STANDARD 23)
-set(CMAKE_CXX_STANDARD_REQUIRED ON)
+
+project(TSP-EAX-GA VERSION 1.0.0 LANGUAGES C CXX)  # C needed for vendoring whereami++.hpp - which contains C code
 
 include(FetchContent)
 
@@ -35,9 +34,19 @@ FetchContent_Declare(curl
     GIT_TAG        curl-8_10_1
     GIT_SHALLOW    TRUE)
 
+FetchContent_Declare(cli11
+    GIT_REPOSITORY https://github.com/cliutils/cli11.git
+    GIT_TAG        v2.4.2
+    GIT_SHALLOW    TRUE)
+
 FetchContent_Declare(dotenv
-    GIT_REPOSITORY https://github.com/Ayush272002/dotenv.git
+    GIT_REPOSITORY https://github.com/ayush272002/dotenv.git
     GIT_TAG        v1.0.2)
+
+FetchContent_Declare(glaze
+    GIT_REPOSITORY https://github.com/stephenberry/glaze.git
+    GIT_TAG        v4.4.3
+    GIT_SHALLOW    TRUE)
 
 FetchContent_Declare(json
     URL https://github.com/nlohmann/json/releases/download/v3.11.3/json.tar.xz)
@@ -57,11 +66,16 @@ else ()
     message(FATAL_ERROR "Unsupported OS: ${CMAKE_SYSTEM_NAME}. We support Windows, macOS, and Linux based OSs")
 endif ()
 
-FetchContent_MakeAvailable(asio boost curl dotenv json love)
+FetchContent_MakeAvailable(asio boost curl dotenv json glaze cli11 love)
 
 add_executable(tsp_solver
-    src/main.cpp src/crossover.cpp
-    external/whereami/whereami.c external/whereami/whereami++.cpp)
+    src/main.cpp src/crossover.cpp src/config.cpp
+    src/ipc.cpp src/ga.cpp src/city_loader.cpp src/frontend_launcher.cpp
+    vendor/whereami/whereami.c vendor/whereami/whereami++.cpp)
+
+target_compile_features(tsp_solver PRIVATE cxx_std_23)
+
+target_compile_definitions(tsp_solver PRIVATE ASIO_STANDALONE)
 
 # Copies LÖVE next to the executable so the C++ backend can launch it
 if (WIN32)
@@ -88,18 +102,18 @@ endif ()
 
 target_include_directories(tsp_solver PRIVATE
     include
-    external/whereami
+    vendor/whereami
     ${asio_SOURCE_DIR}/asio/include)
 
-set_source_files_properties(src/main.cpp PROPERTIES
-    COMPILE_DEFINITIONS ASIO_STANDALONE)
-
 target_link_libraries(tsp_solver PRIVATE
-    nlohmann_json::nlohmann_json
     Boost::algorithm
     Boost::container_hash
+    CLI11::CLI11
     CURL::libcurl
-    dotenv)
+    dotenv
+    glaze::glaze
+    nlohmann_json::nlohmann_json
+)
 
 if (WIN32)
     # ws2_32: link the system libraries' socket functions which are unlinked on default on Windows
@@ -114,13 +128,16 @@ endif ()
 # Copies Lua frontend files next to the executable so the C++ backend can launch it
 add_custom_target(copy_frontend ALL
     COMMAND ${CMAKE_COMMAND} -E copy_directory
-        ${CMAKE_SOURCE_DIR}/src/frontend
+        ${CMAKE_SOURCE_DIR}/frontend
         $<TARGET_FILE_DIR:tsp_solver>/src/frontend
+    COMMAND ${CMAKE_COMMAND} -E copy_directory
+        ${CMAKE_SOURCE_DIR}/assets
+        $<TARGET_FILE_DIR:tsp_solver>/src/frontend/assets
     COMMAND ${CMAKE_COMMAND} -E copy
-        ${CMAKE_SOURCE_DIR}/external/json-lua/json.lua
+        ${CMAKE_SOURCE_DIR}/vendor/json-lua/json.lua
         $<TARGET_FILE_DIR:tsp_solver>/src/frontend/json.lua
     COMMAND ${CMAKE_COMMAND} -E copy_directory
-        ${CMAKE_SOURCE_DIR}/external/sha1
+        ${CMAKE_SOURCE_DIR}/vendor/sha1
         $<TARGET_FILE_DIR:tsp_solver>/src/frontend/sha1)
 add_dependencies(tsp_solver copy_frontend)
 
@@ -140,7 +157,7 @@ if (WIN32)
         "-DCMAKE_CXX_FLAGS=-DNO_OLDNAMES -Dpid_t=_pid_t"
         "-DCMAKE_SHARED_LINKER_FLAGS=-static-libgcc -static-libstdc++")
 elseif (APPLE)
-    set(LUAJIT_LIB ${LUAJIT_SRC}/libluajit.so)
+    set(LUAJIT_LIB ${LUAJIT_SRC}/libluajit.dylib)
     set(HTTPS_LIB  ${HTTPS_INSTALL}/https.so)
     set(LUAJIT_BUILD_CMD ${CMAKE_COMMAND} -E env MACOSX_DEPLOYMENT_TARGET=11.0 ${MAKE_PROGRAM})
 elseif (CMAKE_SYSTEM_NAME STREQUAL "Linux")
@@ -151,7 +168,7 @@ else ()
 endif ()
 
 ExternalProject_Add(luajit
-    GIT_REPOSITORY https://github.com/LuaJIT/LuaJIT.git
+    GIT_REPOSITORY https://github.com/luajit/luajit.git
     GIT_TAG        2a8e017ef1ece6a95b983ffca073d30609dce7c4
     SOURCE_DIR     ${CMAKE_BINARY_DIR}/_luajit
     BUILD_IN_SOURCE TRUE

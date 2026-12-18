@@ -1,4 +1,4 @@
-local mercator = require("pseudo_mercator")
+local mercator = require("modules.pseudo_mercator")
 
 local https = require("https")
 local sha1 = require("sha1")
@@ -10,8 +10,8 @@ local MAP_H, MAP_W = 640, 640
 local MAP_SCALE = 2
 
 local MAP_SIZE_ZOOM0 = 256 -- Points-wide for zoom 0
-local MAX_ZOOM = 18 -- The max zoom Google Maps Static API allows
-local PADDING = 1.05 -- Extra 5% room - so no city could lie on map edge
+local MAX_ZOOM = 18        -- The max zoom Google Maps Static API allows
+local PADDING = 1.05       -- Extra 5% room - so no city could lie on map edge
 
 local function build_markers(cities)
     -- Small, red markers (pins) for each city of the TSP
@@ -167,9 +167,9 @@ function M.fetch(url_map)
 
     print(
         "Map request done: status="
-            .. tostring(status_code)
-            .. " bytes="
-            .. tostring(body and #body)
+        .. tostring(status_code)
+        .. " bytes="
+        .. tostring(body and #body)
     )
 
     if status_code ~= http_ok then

@@ -7,12 +7,10 @@
 #include <numbers>
 
 // Returns (air) distance in km between 2 points using Haversine formula
-// Note: < ~0.5% error (typically less), not worth using more precise formulas (e.g., Vincenty's)
+// < ~0.5% error (typically less), not worth using more precise formulas (e.g., Vincenty's)
 inline double haversine_distance(const City &city1, const City &city2) {
     // Convert coordinates (in degrees) to radians
-    auto degrees_to_radians = [](const double deg) {
-        return deg * std::numbers::pi / 180.0;
-    };
+    auto degrees_to_radians = [](const double deg) { return deg * std::numbers::pi / 180.0; };
 
     const double lat1 = degrees_to_radians(city1.lat);
     const double lng1 = degrees_to_radians(city1.lng);
@@ -31,7 +29,7 @@ inline double haversine_distance(const City &city1, const City &city2) {
     const double c = 2 * std::atan2(std::sqrt(a), std::sqrt(1 - a));
 
     constexpr double EARTH_RADIUS_KM = 6371.0;
-    return EARTH_RADIUS_KM * c;  // Air distance (km)
+    return EARTH_RADIUS_KM * c; // Air distance (km)
 }
 
 // Wrapper function for computing distance between the edge's 2 cities

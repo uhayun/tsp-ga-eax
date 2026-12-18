@@ -1,0 +1,8 @@
+num_cities = 350
+pop_size = 200
+
+# Several children a parent-pair, keeping the shortest (best)
+num_children = 10
+
+max_gen_count = 1000
+max_stagnant_gens = 40

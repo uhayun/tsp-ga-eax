@@ -2,7 +2,7 @@
 
 #include <cstddef>
 
-// Represents an edge between 2 cities (e.g., (4, 6))
+// Represents an edge {from_idx, to_idx} between 2 cities in a tour
 struct Edge {
     std::size_t from;
     std::size_t to;

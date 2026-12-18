@@ -15,10 +15,7 @@ namespace Eax {
 class Crossover {
   public:
     // Labels whether edge is from parent A/B
-    enum class Parent {
-        A,
-        B
-    };
+    enum class Parent { A, B };
 
     // Labels an ordinary edge with its originating parent
     struct TaggedEdge {
@@ -37,9 +34,10 @@ class Crossover {
 
     using Edges = std::vector<Edge>;
     using AbCycle = std::vector<TaggedEdge>;
-    using AbCycles = std::vector<AbCycle>;  // Full set of AB-cycles from the AB-graph
+    using AbCycles = std::vector<AbCycle>; // Full set of AB-cycles from the AB-graph
 
-    // Per-parent-pair data computed once by init_crossover and reused for every child
+    // Per-parent-pair data computed once by init_crossover and reused for every
+    // child
     struct ParentPairData {
         Edges edges_a;
         AbCycles cycles;
@@ -48,18 +46,15 @@ class Crossover {
     };
 
     // TODO: comment here
-    static ParentPairData
-    init_crossover(const Tour &parent_a, const Tour &parent_b, const Cities &cities);
+    static ParentPairData init_crossover(const Tour &parent_a, const Tour &parent_b,
+                                         const Cities &cities);
 
     // TODO: change comment:
     // Performs Edge Assembly Crossover (EAX) between 2 parent tours,
     // and returns the resulting offspring (child)
-    static Tour crossover(const AbCycles &cycles,
-                          const Edges &edges_a,
-                          const Cities &cities,
+    static Tour crossover(const AbCycles &cycles, const Edges &edges_a, const Cities &cities,
                           const AbCycleWeights &weights,
-                          const std::vector<int> &cycle_half_edge_counts,
-                          std::mt19937_64 &rng);
+                          const std::vector<int> &cycle_half_edge_counts, std::mt19937_64 &rng);
 
   private:
     // Hash function for using a `TaggedEdge` in an `unordered_set`
@@ -81,7 +76,8 @@ class Crossover {
         std::size_t operator()(const EdgeKey &key) const noexcept;
     };
 
-    // A set of edges, edges order doesn't matter, O(1) average insert/erase/lookup
+    // A set of edges, edges order doesn't matter, O(1) average
+    // insert/erase/lookup
     using EdgeSet = std::unordered_set<EdgeKey, EdgeHash>;
 
     // Same as `EdgeSet`, but carries origin parent tag (A/B)
@@ -89,7 +85,7 @@ class Crossover {
 
     using TaggedEdges = std::vector<TaggedEdge>;
     using AbGraph = std::vector<std::vector<TaggedEdge>>;
-    using ESet = std::vector<AbCycle>;  // Selected subset forming the E-set
+    using ESet = std::vector<AbCycle>; // Selected subset forming the E-set
     using Subtours = std::vector<Edges>;
 
     // Extracts all edges from a tour, including the closing edge
@@ -101,8 +97,8 @@ class Crossover {
     static TaggedEdges tag_edges_with_parent(const Edges &edges_a, const Edges &edges_b);
 
     // Builds the AB adjacency graph used to search for AB-cycles
-    // Contains just A-only edges or B-only edges, does not contain A and B shared edges
-    // Example AB adjacency graph:
+    // Contains just A-only edges or B-only edges, does not contain A and B shared
+    // edges Example AB adjacency graph:
     //
     // graph[0] = {
     //     { {0, 1}, Parent::A },
@@ -111,8 +107,8 @@ class Crossover {
     static AbGraph build_ab_graph(const TaggedEdges &edges, std::size_t num_cities);
 
     // Transforms the AB-graph into AB-cycles by repeatedly walking an alternating
-    // path between A/B edges from an arbitrary edge until returning to the starting
-    // city
+    // path between A/B edges from an arbitrary edge until returning to the
+    // starting city
     static AbCycles build_ab_cycles(const AbGraph &graph, const TaggedEdges &edges);
 
     // Builds measurements (weights) for each cycle based on their relationships
@@ -121,24 +117,21 @@ class Crossover {
     // Gets half the number of edges for each cycle
     static std::vector<int> get_cycle_half_edge_counts(const AbCycles &cycles);
 
-    // Selects a subset (E-set) of AB-cycles to form the E-set for the crossover operation
-    // Starts from a random anchor cycle and adds cycles built around it to build an initial E-set,
-    // then improves it by iteratively adding/removing cycles
-    // to minimize the number of conflicting cities in the E-set (`improve_e_set` function)
-    static ESet select_e_set(const AbCycles &cycles,
-                             const AbCycleWeights &weights,
-                             const std::vector<int> &cycle_half_edge_counts,
-                             std::mt19937_64 &rng);
+    // Selects a subset (E-set) of AB-cycles to form the E-set for the crossover
+    // operation Starts from a random anchor cycle and adds cycles built around it
+    // to build an initial E-set, then improves it by iteratively adding/removing
+    // cycles to minimize the number of conflicting cities in the E-set
+    // (`improve_e_set`)
+    static ESet select_e_set(const AbCycles &cycles, const AbCycleWeights &weights,
+                             const std::vector<int> &cycle_half_edge_counts, std::mt19937_64 &rng);
 
     // Minimizes number of conflicting cities in the E-set
     // by iteratively adding/removing cycles
     static std::vector<int>
-    improve_e_set(std::size_t anchor_cycle_idx,
-                  const std::vector<std::size_t> &initial_cycles_idxs,
+    improve_e_set(std::size_t anchor_cycle_idx, const std::vector<std::size_t> &initial_cycles_idxs,
                   const std::vector<int> &shared_cities_total,
                   const std::vector<std::vector<int>> &shared_cities_between,
-                  int max_stagnant_iters,
-                  int max_frozen_iters);
+                  int max_stagnant_iters, int max_frozen_iters);
 
     // Returns a standard representation of an edge
     // so that (t, z) and (z, t) are treated as identical
@@ -168,21 +161,24 @@ class Crossover {
     //
     // This breaks the global full lap-around cycle into disconnected loops,
     // though keeps every city connected to 2 edges
-    // (since every removed A-edge is immediately rebalanced by adding the next B-edge in line)
+    // (since every removed A-edge is immediately rebalanced by adding the next
+    // B-edge in line)
     static EdgeSet build_initial_offspring_edges(const Edges &edges_a, const ESet &e_set);
 
-    // Decomposes the list of edges (`initial_offspring_edges`) into a list of subtours
+    // Decomposes the list of edges (`initial_offspring_edges`) into a list of
+    // subtours
     static Subtours decompose_edges_into_subtours(const EdgeSet &initial_offspring_edges,
                                                   std::size_t num_cities);
 
     // Returns the index of the subtour with the least number of elements
     static std::size_t get_shortest_subtour_idx(const Subtours &subtours);
 
-    // Merges all subtours into a single valid type-edges tour, repeatedly taking the shortest
-    // subtour and merging it with whichever other subtour gives the cheapest merge:
-    // from the merged subtours, 2 edges are cut (one from each subtour) and 2 edges are added
-    // (the cheapest way to reconnect the previously cut edges). This process resumes until one
-    // subtour is left (they reduce by merging together)
+    // Merges all subtours into a single valid type-edges tour, repeatedly taking
+    // the shortest subtour and merging it with whichever other subtour gives the
+    // cheapest merge: from the merged subtours, 2 edges are cut (one from each
+    // subtour) and 2 edges are added (the cheapest way to reconnect the
+    // previously cut edges). This process resumes until one subtour is left (they
+    // reduce by merging together)
     static Edges merge_subtours_to_tour(Subtours subtours, const Cities &cities);
 
     // Turns type-edges tour to a regular tour to return
@@ -190,4 +186,4 @@ class Crossover {
     static Tour edges_to_tour(const Edges &tour_edges, std::size_t num_cities);
 };
 
-}  // namespace Eax
+} // namespace Eax

@@ -1,0 +1,103 @@
+#include "tsp_eax_ga/city_loader.hpp"
+#include "tsp_eax_ga/config.hpp"
+
+#include <cstddef>
+#include <curl/curl.h>
+#include <format>
+#include <nlohmann/json.hpp>
+#include <stdexcept>
+#include <string>
+
+namespace Tsp::Data {
+
+namespace {
+
+using Json = nlohmann::json;
+
+// libcurl callback to append HTTP received response buffers data to a string
+static std::size_t curl_write_cb(void *contents, std::size_t size, std::size_t count,
+                                 void *output_buffer) {
+    ((std::string *)output_buffer)->append((char *)contents, size * count);
+    return size * count;
+}
+
+} // namespace
+
+Cities load_cities() {
+    auto *curl = curl_easy_init();
+
+    if (!curl) {
+        throw std::runtime_error("Failed to initialize CURL\n");
+    }
+
+    std::string response;
+
+    const auto GEONAMES_USERNAME = dotenv::get<std::string>("GEONAMES_USERNAME").value_or("");
+    if (GEONAMES_USERNAME.empty()) {
+        curl_easy_cleanup(curl);
+
+        throw std::runtime_error("GEONAMES_USERNAME environment variable is not set\n");
+    }
+
+    const auto url = std::format("https://secure.geonames.org/searchJSON"
+                                 "?country=US&featureClass=P&maxRows={}&username={}",
+                                 Config::NUM_CITIES, GEONAMES_USERNAME);
+
+    curl_easy_setopt(curl, CURLOPT_URL, url.c_str());
+    curl_easy_setopt(curl, CURLOPT_WRITEFUNCTION, curl_write_cb);
+    curl_easy_setopt(curl, CURLOPT_WRITEDATA, &response);
+
+    // Follow HTTP redirects (301, 302) automatically
+    curl_easy_setopt(curl, CURLOPT_FOLLOWLOCATION, 1L);
+
+    // Prevent the request from hanging indefinitely by limiting the connection and total timeouts
+    curl_easy_setopt(curl, CURLOPT_CONNECTTIMEOUT, 10L);
+    curl_easy_setopt(curl, CURLOPT_TIMEOUT, 15L);
+
+    auto result = curl_easy_perform(curl);
+    if (result != CURLE_OK) {
+        curl_easy_cleanup(curl);
+
+        throw std::runtime_error("Failed to perform CURL request\n");
+    }
+
+    long http_status = 0;
+    curl_easy_getinfo(curl, CURLINFO_RESPONSE_CODE, &http_status);
+    if (http_status != 200) {
+        curl_easy_cleanup(curl);
+
+        throw std::runtime_error(
+            std::format("HTTP request failed with status code: {}\n", http_status));
+    }
+
+    if (response.empty()) {
+        curl_easy_cleanup(curl);
+
+        throw std::runtime_error("Received empty response\n");
+    }
+
+    curl_easy_cleanup(curl);
+
+    Cities cities;
+
+    try {
+        auto data = Json::parse(response);
+        if (!data.contains("geonames") || !data["geonames"].is_array()) {
+            throw std::runtime_error(R"(Invalid response format:
+            "GeoNames" key not found or is not an array\n)");
+        }
+
+        for (const auto &city : data["geonames"]) {
+            cities.push_back({std::stod(city["lat"].get<std::string>()),
+                              std::stod(city["lng"].get<std::string>())});
+        }
+    } catch (const Json::parse_error &e) {
+        throw std::runtime_error(std::format("Failed to parse JSON response: {}\n", e.what()));
+    } catch (Json::exception &e) {
+        throw std::runtime_error(std::format("JSON exception occurred: {}\n", e.what()));
+    }
+
+    return cities;
+}
+
+} // namespace Tsp::Data

@@ -1,6 +1,6 @@
-local ipc = require("ipc")
-local map = require("map")
-local mercator = require("pseudo_mercator")
+local ipc = require("modules.ipc")
+local map = require("modules.map")
+local mercator = require("modules.pseudo_mercator")
 
 local FALLBACK_PORT_NUM = 56767 -- Inside of IANA private/dynamic range (49152–65535)
 
