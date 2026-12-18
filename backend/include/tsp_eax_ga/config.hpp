@@ -14,6 +14,8 @@ struct Config {
     std::size_t max_stagnant_gens = 40;
 };
 
+// Parses CLI arguments, loads the TOML configuration, applies CLI overrides,
+// and validates the result
 std::expected<Config, std::string> parse_config(int argc, char *argv[]);
 
 } // namespace tsp

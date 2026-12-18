@@ -156,7 +156,7 @@ std::size_t tournament_select_tour(const Tours &pop, const std::vector<double> &
 
 } // namespace
 
-std::tuple<Tours, std::vector<double>, std::mt19937_64> init_ga(const Cities &cities) {
+InitGaResult init_ga(const Cities &cities) {
     std::random_device rd;
     std::mt19937_64 rng(rd());
 
@@ -177,7 +177,8 @@ Tour run_gen(Tours &pop, std::vector<double> &fitness_scores, std::mt19937_64 &r
     const std::size_t parent_a_idx = tournament_select_tour(pop, fitness_scores, rng);
     const std::size_t parent_b_idx = tournament_select_tour(pop, fitness_scores, rng);
 
-    ParentPairData parent_data = tsp::Crossover::init_crossover(pop[parent_a_idx], pop[parent_b_idx], cities);
+    ParentPairData parent_data =
+        tsp::Crossover::init_crossover(pop[parent_a_idx], pop[parent_b_idx], cities);
 
     const Edges &edges_a = parent_data.edges_a;
     const AbCycles &cycles = parent_data.cycles;
