@@ -10,7 +10,7 @@
 #include <utility>
 #include <vector>
 
-namespace Eax {
+namespace eax {
 
 class Crossover {
   public:
@@ -46,15 +46,16 @@ class Crossover {
     };
 
     // TODO: comment here
-    static ParentPairData init_crossover(const Tour &parent_a, const Tour &parent_b,
-                                         const Cities &cities);
+    [[nodiscard]] static ParentPairData init_crossover(const Tour &parent_a, const Tour &parent_b,
+                                                       const Cities &cities);
 
     // TODO: change comment:
     // Performs Edge Assembly Crossover (EAX) between 2 parent tours,
     // and returns the resulting offspring (child)
-    static Tour crossover(const AbCycles &cycles, const Edges &edges_a, const Cities &cities,
-                          const AbCycleWeights &weights,
-                          const std::vector<int> &cycle_half_edge_counts, std::mt19937_64 &rng);
+    [[nodiscard]] static Tour crossover(const AbCycles &cycles, const Edges &edges_a,
+                                        const Cities &cities, const AbCycleWeights &weights,
+                                        const std::vector<int> &cycle_half_edge_counts,
+                                        std::mt19937_64 &rng);
 
   private:
     // Hash function for using a `TaggedEdge` in an `unordered_set`
@@ -127,7 +128,7 @@ class Crossover {
 
     // Minimizes number of conflicting cities in the E-set
     // by iteratively adding/removing cycles
-    static std::vector<int>
+    [[nodiscard]] static std::vector<int>
     improve_e_set(std::size_t anchor_cycle_idx, const std::vector<std::size_t> &initial_cycles_idxs,
                   const std::vector<int> &shared_cities_total,
                   const std::vector<std::vector<int>> &shared_cities_between,
@@ -135,7 +136,7 @@ class Crossover {
 
     // Returns a standard representation of an edge
     // so that (t, z) and (z, t) are treated as identical
-    static EdgeKey normalize_edge(const Edge &edge);
+    [[nodiscard]] static EdgeKey normalize_edge(const Edge &edge);
 
     // Returns whether an edge exists in an edge-set using an
     // average O(1) hash-table lookup
@@ -186,4 +187,4 @@ class Crossover {
     static Tour edges_to_tour(const Edges &tour_edges, std::size_t num_cities);
 };
 
-} // namespace Eax
+} // namespace eax

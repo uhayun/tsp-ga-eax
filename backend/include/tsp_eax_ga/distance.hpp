@@ -8,7 +8,7 @@
 
 // Returns (air) distance in km between 2 points using Haversine formula
 // < ~0.5% error (typically less), not worth using more precise formulas (e.g., Vincenty's)
-inline double haversine_distance(const City &city1, const City &city2) {
+inline double compute_haversine_distance(const City &city1, const City &city2) {
     // Convert coordinates (in degrees) to radians
     auto degrees_to_radians = [](const double deg) { return deg * std::numbers::pi / 180.0; };
 
@@ -33,10 +33,10 @@ inline double haversine_distance(const City &city1, const City &city2) {
 }
 
 // Wrapper function for computing distance between the edge's 2 cities
-// using "haversine_distance"
-inline double edge_len(const Edge &edge, const Cities &cities) {
+// using "compute_haversine_distance"
+inline double get_edge_len(const Edge &edge, const Cities &cities) {
     const City &from = cities[edge.from];
     const City &to = cities[edge.to];
 
-    return haversine_distance(from, to);
+    return compute_haversine_distance(from, to);
 }

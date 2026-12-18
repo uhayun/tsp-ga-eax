@@ -4,7 +4,7 @@
 #include <filesystem>
 #include <glaze/toml.hpp>
 
-namespace Tsp {
+namespace tsp {
 
 std::expected<Config, std::string> parse_config(int argc, char *argv[]) {
     CLI::App app{"TSP EAX Genetic Algorithm Solver"};
@@ -41,7 +41,7 @@ std::expected<Config, std::string> parse_config(int argc, char *argv[]) {
     app.allow_extras(false);
     app.add_option("--cities", config.num_cities, "Number of cities");
     app.add_option("--pop-size", config.pop_size, "Population size");
-    app.add_option("--children", config.num_children, "Children per parent pair");
+    app.add_option("--children", config.num_children, "Children a parent pair");
     app.add_option("--max-gens", config.max_gen_count, "Maximum generations");
     app.add_option("--stagnant", config.max_stagnant_gens, "Max stagnant generations");
 
@@ -64,4 +64,4 @@ std::expected<Config, std::string> parse_config(int argc, char *argv[]) {
     return config;
 }
 
-} // namespace Tsp
+} // namespace tsp

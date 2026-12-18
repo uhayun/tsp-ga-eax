@@ -2,10 +2,10 @@
 
 #include "city.hpp"
 
-namespace Tsp::Data {
+namespace tsp::cities {
 
 // Fetches NUM_CITIES populated, US places from GeoNames API,
 // and returns their coordinates
-Cities load_cities();
+Cities load();
 
-} // namespace Tsp::Data
+} // namespace tsp::cities

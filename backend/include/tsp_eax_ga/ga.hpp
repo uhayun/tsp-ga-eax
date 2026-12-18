@@ -7,19 +7,19 @@
 #include <tuple>
 #include <vector>
 
-namespace Tsp::Ga {
+namespace tsp::ga {
 
 // Initializes the GA by doing things which need to be done once:
 //     - Creating the true random number generator
 //     - Building the initial population
 //     - Computing the initial population's fitness scores
 // Returns (tuple): the population, corresponding fitness scores, random number generator
-std::tuple<Tours, std::vector<double>, std::mt19937_64> init_ga(const Cities &cities);
+std::tuple<Tours, std::vector<double>, std::mt19937_64> init_ga(const cities &cities);
 
 // Runs one generation of the GA (EAX adapted - no mutation step):
 // parents selection, offspring evaluation, offspring replacement.
 // Returns the best of NUM_CHILDREN offspring children
 Tour run_gen(Tours &pop, std::vector<double> &fitness_scores, std::mt19937_64 &rng,
-             const Cities &cities);
+             const cities &cities);
 
-} // namespace Tsp::Ga
+} // namespace tsp::ga

@@ -4,7 +4,7 @@
 #include <expected>
 #include <string>
 
-namespace Tsp {
+namespace tsp {
 
 struct Config {
     std::size_t num_cities = 350;
@@ -14,6 +14,6 @@ struct Config {
     std::size_t max_stagnant_gens = 40;
 };
 
-[[nodiscard]] std::expected<Config, std::string> parse_config(int argc, char *argv[]);
+std::expected<Config, std::string> parse_config(int argc, char *argv[]);
 
-} // namespace Tsp
+} // namespace tsp

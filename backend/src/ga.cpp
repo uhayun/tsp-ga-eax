@@ -14,13 +14,13 @@
 #include <utility>
 #include <vector>
 
-namespace Tsp::Ga {
+namespace tsp::ga {
 
 namespace {
 
 // Builds a single tour derived from cities by greedily
 // getting the nearest unvisited each iteration to be the next city
-Tour greedy_tour(const Cities &cities, std::mt19937_64 &rng) {
+Tour build_greedy_tour(const Cities &cities, std::mt19937_64 &rng) {
     std::size_t num_cities = cities.size();
     std::vector<bool> visited(num_cities, false);
 
@@ -47,7 +47,7 @@ Tour greedy_tour(const Cities &cities, std::mt19937_64 &rng) {
                 continue;
             }
 
-            double dist = haversine_distance(cities[curr_city_idx], cities[cand_city_idx]);
+            double dist = compute_haversine_distance(cities[curr_city_idx], cities[cand_city_idx]);
 
             if (dist < best_dist) {
                 best_dist = dist;
@@ -88,11 +88,13 @@ void improve_tour(Tour &tour, const Cities &cities) {
                 std::size_t edge2_a = tour[j];
                 std::size_t edge2_b = tour[(j + 1) % num_cities];
 
-                const double before_dist = haversine_distance(cities[edge1_a], cities[edge1_b]) +
-                                           haversine_distance(cities[edge2_a], cities[edge2_b]);
+                const double before_dist =
+                    compute_haversine_distance(cities[edge1_a], cities[edge1_b]) +
+                    compute_haversine_distance(cities[edge2_a], cities[edge2_b]);
 
-                const double after_dist = haversine_distance(cities[edge1_a], cities[edge2_a]) +
-                                          haversine_distance(cities[edge1_b], cities[edge2_b]);
+                const double after_dist =
+                    compute_haversine_distance(cities[edge1_a], cities[edge2_a]) +
+                    compute_haversine_distance(cities[edge1_b], cities[edge2_b]);
 
                 if (after_dist < before_dist) {
                     std::ranges::reverse(tour.begin() + i + 1, tour.begin() + j + 1);
@@ -110,7 +112,7 @@ Tours build_init_pop(const Cities &cities, std::mt19937_64 &rng) {
     pop.reserve(Config::POP_SIZE);
 
     for (std::size_t i = 0; i < Config::POP_SIZE; i++) {
-        Tour tour = greedy_tour(cities, rng);
+        Tour tour = build_greedy_tour(cities, rng);
         improve_tour(tour, cities);
         pop.push_back(std::move(tour));
         std::println("Initial tour {}/{}", i + 1, Config::POP_SIZE);
@@ -120,7 +122,7 @@ Tours build_init_pop(const Cities &cities, std::mt19937_64 &rng) {
 }
 
 // Converts tour's distance into a fitness score, the higher the score the better it is
-double fitness(const Tour &tour, const Cities &cities) {
+double compute_fitness_score(const Tour &tour, const Cities &cities) {
     double dist = tour_len(tour, cities);
 
     // Fitness score is inversely proportional to distance
@@ -130,8 +132,8 @@ double fitness(const Tour &tour, const Cities &cities) {
 
 // Selects the shortest (best) tour from a set of NUM_CANDS candidates
 // using tournament selection
-std::size_t tourney_select(const Tours &pop, const std::vector<double> &fitness_scores,
-                           std::mt19937_64 &rng, const int NUM_CANDS = 3) {
+std::size_t tournament_select_tour(const Tours &pop, const std::vector<double> &fitness_scores,
+                                   std::mt19937_64 &rng, const int NUM_CANDS = 3) {
     assert(!pop.empty());
 
     std::uniform_int_distribution<std::size_t> distrib(0, pop.size() - 1);
@@ -164,7 +166,7 @@ std::tuple<Tours, std::vector<double>, std::mt19937_64> init_ga(const Cities &ci
     fitness_scores.reserve(pop.size());
 
     for (const Tour &tour : pop) {
-        fitness_scores.push_back(fitness(tour, cities));
+        fitness_scores.push_back(compute_fitness_score(tour, cities));
     }
 
     return {std::move(pop), std::move(fitness_scores), std::move(rng)};
@@ -172,11 +174,15 @@ std::tuple<Tours, std::vector<double>, std::mt19937_64> init_ga(const Cities &ci
 
 Tour run_gen(Tours &pop, std::vector<double> &fitness_scores, std::mt19937_64 &rng,
              const Cities &cities) {
-    const std::size_t parent_a_idx = tourney_select(pop, fitness_scores, rng);
-    const std::size_t parent_b_idx = tourney_select(pop, fitness_scores, rng);
+    const std::size_t parent_a_idx = tournament_select_tour(pop, fitness_scores, rng);
+    const std::size_t parent_b_idx = tournament_select_tour(pop, fitness_scores, rng);
 
-    auto [edges_a, cycles, weights, half_edge_counts] =
-        Eax::Crossover::init_crossover(pop[parent_a_idx], pop[parent_b_idx], cities);
+    ParentPairData parent_data = tsp::Crossover::init_crossover(pop[parent_a_idx], pop[parent_b_idx], cities);
+
+    const Edges &edges_a = parent_data.edges_a;
+    const AbCycles &cycles = parent_data.cycles;
+    const AbCycleWeights &weights = parent_data.weights;
+    const std::vector<int> &half_edge_counts = parent_data.cycle_half_edge_counts;
 
     if (cycles.empty()) {
         return pop[parent_a_idx];
@@ -188,7 +194,7 @@ Tour run_gen(Tours &pop, std::vector<double> &fitness_scores, std::mt19937_64 &r
 
     for (int i = 0; i < Config::NUM_CHILDREN; i++) {
         Tour child =
-            Eax::Crossover::crossover(cycles, edges_a, cities, weights, half_edge_counts, rng);
+            tsp::Crossover::crossover(cycles, edges_a, cities, weights, half_edge_counts, rng);
         const double len = tour_len(child, cities);
 
         if (len < best_len) {
@@ -202,9 +208,9 @@ Tour run_gen(Tours &pop, std::vector<double> &fitness_scores, std::mt19937_64 &r
     }
 
     pop[parent_a_idx] = best_child;
-    fitness_scores[parent_a_idx] = fitness(best_child, cities);
+    fitness_scores[parent_a_idx] = compute_fitness_score(best_child, cities);
 
     return best_child;
 }
 
-} // namespace Tsp::Ga
+} // namespace tsp::ga

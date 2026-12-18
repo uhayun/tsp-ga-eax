@@ -69,8 +69,8 @@ endif ()
 FetchContent_MakeAvailable(asio boost curl dotenv json glaze cli11 love)
 
 add_executable(tsp_solver
-    src/main.cpp src/crossover.cpp src/config.cpp
-    src/ipc.cpp src/ga.cpp src/city_loader.cpp src/frontend_launcher.cpp
+    backend/src/main.cpp backend/src/crossover.cpp backend/src/config.cpp
+    backend/src/ipc.cpp backend/src/ga.cpp backend/src/city_loader.cpp backend/src/frontend_launcher.cpp
     vendor/whereami/whereami.c vendor/whereami/whereami++.cpp)
 
 target_compile_features(tsp_solver PRIVATE cxx_std_23)
@@ -101,7 +101,7 @@ if (TARGET copy_love)
 endif ()
 
 target_include_directories(tsp_solver PRIVATE
-    include
+    backend/include
     vendor/whereami
     ${asio_SOURCE_DIR}/asio/include)
 

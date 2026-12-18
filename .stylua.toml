@@ -7,7 +7,6 @@ column_width = 100
 indent_type = "Spaces"
 indent_width = 4
 
-# Line endings
 line_endings = "Unix"
 
 # Strings

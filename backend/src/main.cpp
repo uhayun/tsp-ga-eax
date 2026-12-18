@@ -7,7 +7,7 @@
 #include <stdexcept>
 #include <string>
 
-using namespace Tsp;
+using namespace tsp;
 
 int main() {
     dotenv::load(".env");
@@ -18,7 +18,7 @@ int main() {
     curl_global_init(CURL_GLOBAL_DEFAULT);
 
     try {
-        Ipc::run_ipc_server();
+        ipc::run();
     } catch (const std::exception &e) {
         std::println(std::cerr, "Error: {}", e.what());
         curl_global_cleanup();

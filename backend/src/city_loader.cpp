@@ -8,7 +8,7 @@
 #include <stdexcept>
 #include <string>
 
-namespace Tsp::Data {
+namespace tsp::cities {
 
 namespace {
 
@@ -23,8 +23,8 @@ static std::size_t curl_write_cb(void *contents, std::size_t size, std::size_t c
 
 } // namespace
 
-Cities load_cities() {
-    auto *curl = curl_easy_init();
+cities load() {
+    CURL *curl = curl_easy_init();
 
     if (!curl) {
         throw std::runtime_error("Failed to initialize CURL\n");
@@ -39,9 +39,9 @@ Cities load_cities() {
         throw std::runtime_error("GEONAMES_USERNAME environment variable is not set\n");
     }
 
-    const auto url = std::format("https://secure.geonames.org/searchJSON"
-                                 "?country=US&featureClass=P&maxRows={}&username={}",
-                                 Config::NUM_CITIES, GEONAMES_USERNAME);
+    const std::string url = std::format("https://secure.geonames.org/searchJSON"
+                                        "?country=US&featureClass=P&maxRows={}&username={}",
+                                        Config::NUM_CITIES, GEONAMES_USERNAME);
 
     curl_easy_setopt(curl, CURLOPT_URL, url.c_str());
     curl_easy_setopt(curl, CURLOPT_WRITEFUNCTION, curl_write_cb);
@@ -54,7 +54,7 @@ Cities load_cities() {
     curl_easy_setopt(curl, CURLOPT_CONNECTTIMEOUT, 10L);
     curl_easy_setopt(curl, CURLOPT_TIMEOUT, 15L);
 
-    auto result = curl_easy_perform(curl);
+    CURLcode result = curl_easy_perform(curl);
     if (result != CURLE_OK) {
         curl_easy_cleanup(curl);
 
@@ -78,7 +78,7 @@ Cities load_cities() {
 
     curl_easy_cleanup(curl);
 
-    Cities cities;
+    cities cities;
 
     try {
         auto data = Json::parse(response);
@@ -100,4 +100,4 @@ Cities load_cities() {
     return cities;
 }
 
-} // namespace Tsp::Data
+} // namespace tsp::cities

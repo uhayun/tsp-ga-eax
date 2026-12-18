@@ -17,7 +17,7 @@
 #include <string>
 #include <system_error>
 
-namespace Tsp::Ipc {
+namespace tsp::ipc {
 
 namespace {
 
@@ -25,7 +25,7 @@ using Json = nlohmann::json;
 
 // Shapes a collection of cities into a JSON array,
 // followed by a newline to mark the data transmission's termination
-std::string cities_to_json(const Cities &cities) {
+std::string cities_to_json(const cities &cities) {
     Json json = Json::array();
 
     for (const City &city : cities) {
@@ -41,7 +41,7 @@ std::string tour_to_json(const Tour &tour) { return Json(tour).dump() + '\n'; }
 
 } // namespace
 
-void run_ipc_server() {
+void run() {
     using tcp = asio::ip::tcp;
 
     asio::io_context io;
@@ -67,7 +67,7 @@ void run_ipc_server() {
 
         std::println("IPC server connection listening on port: {}", port_num);
 
-        Frontend::launch_frontend(port_num);
+        frontend::launch(port_num);
     } catch (const asio::system_error &e) {
         std::println(std::cerr, "Network initialization failed: {}", e.what());
         return;
@@ -106,10 +106,10 @@ void run_ipc_server() {
 
         // Build & send once the cities array to LÖVE2D
         std::println("Load cities");
-        cities = Data::load_cities();
+        cities = cities::load_cities();
 
         std::println("Try sending cities");
-        asio::write(socket, asio::buffer(Ipc::cities_to_json(*cities)));
+        asio::write(socket, asio::buffer(ipc::cities_to_json(*cities)));
         std::println("Cities sent");
     } catch (const std::system_error &e) {
         std::println(std::cerr, "TCP handshake failed: {}", e.what());
@@ -121,7 +121,7 @@ void run_ipc_server() {
 
     try {
         std::println("Initialize GA");
-        auto [pop, fitness_scores, rng] = Ga::init_ga(*cities);
+        auto [pop, fitness_scores, rng] = ga::init_ga(*cities);
 
         std::size_t gen_count = 0;
         std::size_t stagnant_gens = 0;
@@ -130,7 +130,7 @@ void run_ipc_server() {
         // Temporary end-condition, later will benchmark/further check
         while (stagnant_gens < Config::MAX_STAGNANT_GENS && gen_count < Config::MAX_GEN_COUNT) {
             std::println("Compute tour. Generation: {}", gen_count);
-            Tour curr_tour = Ga::run_gen(pop, fitness_scores, rng, *cities);
+            Tour curr_tour = ga::run_gen(pop, fitness_scores, rng, *cities);
             gen_count++;
 
             double curr_tour_len = tour_len(curr_tour, *cities);
@@ -155,4 +155,4 @@ void run_ipc_server() {
     }
 }
 
-} // namespace Tsp::Ipc
+} // namespace tsp::ipc

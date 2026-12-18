@@ -21,9 +21,9 @@
 #include <TargetConditionals.h>
 #endif
 
-namespace Tsp::Frontend {
+namespace tsp::frontend {
 
-void launch_frontend(const unsigned short PORT_NUM) {
+void launch(const unsigned short PORT_NUM) {
     using path = std::filesystem::path;
 
     path love2d_path;
@@ -107,4 +107,4 @@ void launch_frontend(const unsigned short PORT_NUM) {
 #endif
 }
 
-} // namespace Tsp::Frontend
+} // namespace tsp::frontend
