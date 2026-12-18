@@ -1,12 +1,14 @@
 #include "tsp_ga_eax/crossover.hpp"
+
 #include "tsp_ga_eax/city.hpp"
 #include "tsp_ga_eax/distance.hpp"
 #include "tsp_ga_eax/edge.hpp"
 #include "tsp_ga_eax/tour.hpp"
 
+#include <boost/container_hash/hash.hpp>
+
 #include <algorithm>
 #include <array>
-#include <boost/container_hash/hash.hpp>
 #include <cassert>
 #include <cstddef>
 #include <functional>

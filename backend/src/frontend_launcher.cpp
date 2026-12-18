@@ -8,7 +8,6 @@
 #include <format>
 #include <stdexcept>
 #include <string>
-#include <whereami++.hpp>
 
 #if defined(_WIN32)
 #include <windows.h>

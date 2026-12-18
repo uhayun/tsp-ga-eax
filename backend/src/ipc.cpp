@@ -1,4 +1,5 @@
 #include "tsp_ga_eax/ipc.hpp"
+
 #include "tsp_ga_eax/city_loader.hpp"
 #include "tsp_ga_eax/config.hpp"
 #include "tsp_ga_eax/distance.hpp"
@@ -6,11 +7,12 @@
 #include "tsp_ga_eax/ga.hpp"
 
 #include <asio.hpp>
+#include <nlohmann/json.hpp>
+
 #include <chrono>
 #include <format>
 #include <iostream>
 #include <limits>
-#include <nlohmann/json.hpp>
 #include <optional>
 #include <print>
 #include <string>

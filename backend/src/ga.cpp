@@ -1,4 +1,5 @@
 #include "tsp_ga_eax/ga.hpp"
+
 #include "tsp_ga_eax/config.hpp"
 #include "tsp_ga_eax/crossover.hpp"
 #include "tsp_ga_eax/distance.hpp"

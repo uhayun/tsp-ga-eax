@@ -1,10 +1,12 @@
 #include "tsp_ga_eax/city_loader.hpp"
+
 #include "tsp_ga_eax/config.hpp"
 
-#include <cstddef>
 #include <curl/curl.h>
-#include <format>
 #include <nlohmann/json.hpp>
+
+#include <cstddef>
+#include <format>
 #include <stdexcept>
 #include <string>
 

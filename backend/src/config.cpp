@@ -1,8 +1,9 @@
 #include "tsp_ga_eax/config.hpp"
 
 #include <CLI/CLI.hpp>
-#include <filesystem>
 #include <glaze/toml.hpp>
+
+#include <filesystem>
 
 namespace tsp {
 
