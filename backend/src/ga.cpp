@@ -105,10 +105,11 @@ void improve_tour(Tour &tour, const Cities &cities) {
     }
 }
 
+} // namespace
+
 // Builds initial population of POP_SIZE tours,
 // each constructed greedily then improved with a search heuristic
-Tours build_init_pop(const Cities &cities, std::mt19937_64 &rng) {
-    Tours pop;
+void Ga::build_init_pop() {
     pop.reserve(Config::POP_SIZE);
 
     for (std::size_t i = 0; i < Config::POP_SIZE; i++) {
@@ -117,12 +118,10 @@ Tours build_init_pop(const Cities &cities, std::mt19937_64 &rng) {
         pop.push_back(std::move(tour));
         std::println("Initial tour {}/{}", i + 1, Config::POP_SIZE);
     }
-
-    return pop;
 }
 
 // Converts tour's distance into a fitness score, the higher the score the better it is
-double compute_fitness_score(const Tour &tour, const Cities &cities) {
+double Ga::compute_fitness_score(const Tour &tour) const {
     double dist = tour_len(tour, cities);
 
     // Fitness score is inversely proportional to distance
@@ -132,8 +131,7 @@ double compute_fitness_score(const Tour &tour, const Cities &cities) {
 
 // Selects the shortest (best) tour from a set of NUM_CANDS candidates
 // using tournament selection
-std::size_t tournament_select_tour(const Tours &pop, const std::vector<double> &fitness_scores,
-                                   std::mt19937_64 &rng, const int NUM_CANDS = 3) {
+std::size_t Ga::tournament_select_tour(const int NUM_CANDS) {
     assert(!pop.empty());
 
     std::uniform_int_distribution<std::size_t> distrib(0, pop.size() - 1);
@@ -154,28 +152,19 @@ std::size_t tournament_select_tour(const Tours &pop, const std::vector<double> &
     return best_cand_idx; // Best candidate from tournament
 }
 
-} // namespace
+Ga::Ga(const Cities &cities) : cities(cities), rng(std::random_device{}()) {
+    build_init_pop();
 
-InitGaResult init_ga(const Cities &cities) {
-    std::random_device rd;
-    std::mt19937_64 rng(rd());
-
-    Tours pop = build_init_pop(cities, rng);
-
-    std::vector<double> fitness_scores;
     fitness_scores.reserve(pop.size());
 
     for (const Tour &tour : pop) {
-        fitness_scores.push_back(compute_fitness_score(tour, cities));
+        fitness_scores.push_back(compute_fitness_score(tour));
     }
-
-    return {std::move(pop), std::move(fitness_scores), std::move(rng)};
 }
 
-Tour run_gen(Tours &pop, std::vector<double> &fitness_scores, std::mt19937_64 &rng,
-             const Cities &cities) {
-    const std::size_t parent_a_idx = tournament_select_tour(pop, fitness_scores, rng);
-    const std::size_t parent_b_idx = tournament_select_tour(pop, fitness_scores, rng);
+Tour Ga::run_gen() {
+    const std::size_t parent_a_idx = tournament_select_tour();
+    const std::size_t parent_b_idx = tournament_select_tour();
 
     ParentPairData parent_data =
         tsp::Crossover::init_crossover(pop[parent_a_idx], pop[parent_b_idx], cities);
@@ -209,7 +198,7 @@ Tour run_gen(Tours &pop, std::vector<double> &fitness_scores, std::mt19937_64 &r
     }
 
     pop[parent_a_idx] = best_child;
-    fitness_scores[parent_a_idx] = compute_fitness_score(best_child, cities);
+    fitness_scores[parent_a_idx] = compute_fitness_score(best_child);
 
     return best_child;
 }
