@@ -1,10 +1,9 @@
-#include "tsp_eax_ga/ipc.hpp"
-
-#include "city_loader.hpp"
-#include "config.hpp"
-#include "distance.hpp"
-#include "frontend_launcher.hpp"
-#include "ga.hpp"
+#include "tsp_ga_eax/ipc.hpp"
+#include "tsp_ga_eax/city_loader.hpp"
+#include "tsp_ga_eax/config.hpp"
+#include "tsp_ga_eax/distance.hpp"
+#include "tsp_ga_eax/frontend_launcher.hpp"
+#include "tsp_ga_eax/ga.hpp"
 
 #include <asio.hpp>
 #include <chrono>
@@ -50,7 +49,6 @@ void run() {
     tcp::socket socket(io);
     std::optional<Cities> cities;
 
-    // Used only if the OS can't assign a free port
     constexpr unsigned short FALLBACK_PORT_NUM = 56767;
 
     try {
@@ -106,7 +104,7 @@ void run() {
 
         // Build & send once the cities array to LÖVE2D
         std::println("Load cities");
-        cities = cities::load_cities();
+        cities = cities::load();
 
         std::println("Try sending cities");
         asio::write(socket, asio::buffer(ipc::cities_to_json(*cities)));
@@ -121,7 +119,7 @@ void run() {
 
     try {
         std::println("Initialize GA");
-        auto [pop, fitness_scores, rng] = ga::init_ga(*cities);
+        InitCrossoverResult parent_data = ga::init_ga(*cities);
 
         std::size_t gen_count = 0;
         std::size_t stagnant_gens = 0;
@@ -130,10 +128,11 @@ void run() {
         // Temporary end-condition, later will benchmark/further check
         while (stagnant_gens < Config::MAX_STAGNANT_GENS && gen_count < Config::MAX_GEN_COUNT) {
             std::println("Compute tour. Generation: {}", gen_count);
-            Tour curr_tour = ga::run_gen(pop, fitness_scores, rng, *cities);
+            Tour curr_tour =
+                ga::run_gen(parent_data.pop, parent_data.fitness_scores, parent_data.rng, *cities);
             gen_count++;
 
-            double curr_tour_len = tour_len(curr_tour, *cities);
+            double curr_tour_len = tsp::ga::tour_len(curr_tour, *cities);
 
             // Tour improved
             if (curr_tour_len < best_tour_len) {

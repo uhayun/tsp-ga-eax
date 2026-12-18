@@ -6,6 +6,8 @@
 #include <cmath>
 #include <numbers>
 
+namespace tsp::ga {
+
 // Returns (air) distance in km between 2 points using Haversine formula
 // < ~0.5% error (typically less), not worth using more precise formulas (e.g., Vincenty's)
 inline double compute_haversine_distance(const City &city1, const City &city2) {
@@ -40,3 +42,15 @@ inline double get_edge_len(const Edge &edge, const Cities &cities) {
 
     return compute_haversine_distance(from, to);
 }
+
+// Computes total distance of a tour by summing the distances between consecutive cities
+double tour_len(const Tour &tour, const Cities &cities) {
+    double len = 0.0;
+    for (std::size_t i = 0; i < tour.size(); i++) {
+        len += tsp::ga::get_edge_len({tour[i], tour[(i + 1) % tour.size()]}, cities);
+    }
+
+    return len;
+}
+
+} // namespace tsp::ga

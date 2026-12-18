@@ -1,7 +1,7 @@
 // Prevent windows.h from defining min/max macros that conflict with std::min/std::max
 #define NOMINMAX
 
-#include "tsp_eax_ga/frontend_launcher.hpp"
+#include "tsp_ga_eax/frontend_launcher.hpp"
 
 #include <cstdlib>
 #include <filesystem>

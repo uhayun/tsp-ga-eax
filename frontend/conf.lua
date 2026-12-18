@@ -1,7 +1,7 @@
 function love.conf(t)
-    t.identity = "tsp-eax-ga"
- 
-    t.window.title = "TSP Visualizer"
+    t.identity = "tsp-ga-eax"
+
+    t.window.title = "TSP Solver and Visualizer"
     t.window.icon = "assets/images/window-icon/window_icon.png"
 
     t.version = "11.5"

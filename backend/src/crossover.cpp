@@ -1,8 +1,8 @@
-#include "crossover.hpp"
-#include "city.hpp"
-#include "distance.hpp"
-#include "edge.hpp"
-#include "tour.hpp"
+#include "tsp_ga_eax/crossover.hpp"
+#include "tsp_ga_eax/city.hpp"
+#include "tsp_ga_eax/distance.hpp"
+#include "tsp_ga_eax/edge.hpp"
+#include "tsp_ga_eax/tour.hpp"
 
 #include <algorithm>
 #include <array>
@@ -16,7 +16,7 @@
 #include <utility>
 #include <vector>
 
-namespace eax::detail {
+namespace tsp::ga::eax::detail {
 
 constexpr int MAX_CONSECUTIVE_STAGNANT_ITERS = 20;
 constexpr int MAX_FROZEN_ITERS = 10;
@@ -535,8 +535,10 @@ Edges merge_subtours_to_tour(Subtours subtours, const Cities &cities) {
                     const Edge edge4_b = {edge1.to, edge2.from};
 
                     // Compute edges 3&4's combined distance cost for later comparasion
-                    const double link_cost1 = edge_len(edge3_a, cities) + edge_len(edge4_a, cities);
-                    const double link_cost2 = edge_len(edge3_b, cities) + edge_len(edge4_b, cities);
+                    const double link_cost1 = tsp::ga::get_edge_len(edge3_a, cities) +
+                                              tsp::ga::get_edge_len(edge4_a, cities);
+                    const double link_cost2 = tsp::ga::get_edge_len(edge3_b, cities) +
+                                              tsp::ga::get_edge_len(edge4_b, cities);
 
                     // Smallest distance cost of edges 3&4 to be linked to "subtours"
                     double link_cost;
@@ -558,7 +560,8 @@ Edges merge_subtours_to_tour(Subtours subtours, const Cities &cities) {
                     }
 
                     // Smallest distance cost of edges 1&2 to be cut from `subtours`
-                    const double cut_cost = edge_len(edge1, cities) + edge_len(edge2, cities);
+                    const double cut_cost =
+                        tsp::ga::get_edge_len(edge1, cities) + tsp::ga::get_edge_len(edge2, cities);
 
                     const double cost_change = link_cost - cut_cost;
 
@@ -644,9 +647,9 @@ Edges merge_subtours_to_tour(Subtours subtours, const Cities &cities) {
     return tour;
 }
 
-} // namespace eax::detail
+} // namespace tsp::ga::eax::detail
 
-namespace eax {
+namespace tsp::ga::eax {
 
 using namespace detail;
 
@@ -695,4 +698,4 @@ Tour crossover(const AbCycles &cycles, const Edges &edges_a, const Cities &citie
     return offspring;
 }
 
-} // namespace eax
+} // namespace tsp::ga::eax

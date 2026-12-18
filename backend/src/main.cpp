@@ -1,4 +1,4 @@
-#include "tsp_eax_ga/ipc.hpp"
+#include "tsp_ga_eax/ipc.hpp"
 
 #include <curl/curl.h>
 #include <dotenv/dotenv.hpp>

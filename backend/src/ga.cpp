@@ -1,7 +1,7 @@
-#include "tsp_eax_ga/ga.hpp"
-#include "tsp_eax_ga/config.hpp"
-#include "tsp_eax_ga/crossover.hpp"
-#include "tsp_eax_ga/distance.hpp"
+#include "tsp_ga_eax/ga.hpp"
+#include "tsp_ga_eax/config.hpp"
+#include "tsp_ga_eax/crossover.hpp"
+#include "tsp_ga_eax/distance.hpp"
 
 #include <algorithm>
 #include <cassert>

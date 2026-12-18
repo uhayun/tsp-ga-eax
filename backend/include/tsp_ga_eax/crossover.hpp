@@ -12,7 +12,7 @@
 #include <utility>
 #include <vector>
 
-namespace eax::detail {
+namespace tsp::ga::eax::detail {
 
 // Labels whether edge is from parent A/B
 enum class Parent { A, B };
@@ -138,9 +138,9 @@ Edges merge_subtours_to_tour(Subtours subtours, const Cities &cities);
 // e.g., {{1, 2}, {2, 4}, {4, 3}, {3, 1}} to {1, 2, 4, 3}
 Tour edges_to_tour(const Edges &tour_edges, const std::size_t &num_cities);
 
-} // namespace eax::detail
+} // namespace tsp::ga::eax::detail
 
-namespace eax {
+namespace tsp::ga::eax {
 
 using namespace detail;
 
@@ -161,4 +161,4 @@ struct InitCrossoverResult {
                              const AbCycleWeights &weights,
                              const std::vector<int> &cycle_half_edge_counts, std::mt19937_64 &rng);
 
-} // namespace eax
+} // namespace tsp::ga::eax

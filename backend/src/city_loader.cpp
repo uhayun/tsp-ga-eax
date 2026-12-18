@@ -1,5 +1,5 @@
-#include "tsp_eax_ga/city_loader.hpp"
-#include "tsp_eax_ga/config.hpp"
+#include "tsp_ga_eax/city_loader.hpp"
+#include "tsp_ga_eax/config.hpp"
 
 #include <cstddef>
 #include <curl/curl.h>
@@ -88,8 +88,8 @@ cities load() {
         }
 
         for (const auto &city : data["geonames"]) {
-            cities.push_back({std::stod(city["lat"].get<std::string>()),
-                              std::stod(city["lng"].get<std::string>())});
+            cities.push_back(
+                {std::stod(city["lat"].get<double>()), std::stod(city["lng"].get<double>())});
         }
     } catch (const Json::parse_error &e) {
         throw std::runtime_error(std::format("Failed to parse JSON response: {}\n", e.what()));

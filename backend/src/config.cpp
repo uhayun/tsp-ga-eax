@@ -1,4 +1,4 @@
-#include "tsp_eax_ga/config.hpp"
+#include "tsp_ga_eax/config.hpp"
 
 #include <CLI/CLI.hpp>
 #include <filesystem>
@@ -7,7 +7,7 @@
 namespace tsp {
 
 std::expected<Config, std::string> parse_config(int argc, char *argv[]) {
-    CLI::App app{"TSP EAX Genetic Algorithm Solver"};
+    CLI::App app{"TSP Solver and Visualizer"};
 
     std::filesystem::path config_path = "config.toml";
     app.add_option("-c,--config", config_path, "Path to TOML config file");
