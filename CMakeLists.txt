@@ -45,7 +45,7 @@ FetchContent_Declare(dotenv
 
 FetchContent_Declare(glaze
     GIT_REPOSITORY https://github.com/stephenberry/glaze.git
-    GIT_TAG        v4.4.3
+    GIT_TAG        v8.0.0
     GIT_SHALLOW    TRUE)
 
 FetchContent_Declare(json
@@ -69,7 +69,7 @@ endif ()
 FetchContent_MakeAvailable(asio boost curl dotenv json glaze cli11 love)
 
 add_executable(tsp_solver
-    backend/src/main.cpp backend/src/crossover.cpp backend/src/config.cpp
+    backend/src/main.cpp backend/src/crossover.cpp backend/src/config_loader.cpp
     backend/src/ipc.cpp backend/src/ga.cpp backend/src/city_loader.cpp backend/src/frontend_launcher.cpp
     vendor/whereami/whereami.c vendor/whereami/whereami++.cpp)
 

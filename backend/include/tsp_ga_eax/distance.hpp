@@ -35,7 +35,7 @@ inline double compute_haversine_distance(const City &city1, const City &city2) {
 }
 
 // Wrapper function for computing distance between the edge's 2 cities
-// using "compute_haversine_distance"
+// using `compute_haversine_distance`
 inline double get_edge_len(const Edge &edge, const Cities &cities) {
     const City &from = cities[edge.from];
     const City &to = cities[edge.to];
@@ -44,7 +44,7 @@ inline double get_edge_len(const Edge &edge, const Cities &cities) {
 }
 
 // Computes total distance of a tour by summing the distances between consecutive cities
-double tour_len(const Tour &tour, const Cities &cities) {
+inline double tour_len(const Tour &tour, const Cities &cities) {
     double len = 0.0;
     for (std::size_t i = 0; i < tour.size(); i++) {
         len += tsp::ga::get_edge_len({tour[i], tour[(i + 1) % tour.size()]}, cities);

@@ -186,7 +186,7 @@ void IpcServer::run() {
 
     try {
         std::println("Initialize GA");
-        InitCrossoverResult parent_data = ga::init_ga(*loaded_cities);
+        ga::Ga solver(*loaded_cities);
 
         std::size_t gen_count = 0;
         std::size_t stagnant_gens = 0;
@@ -196,8 +196,7 @@ void IpcServer::run() {
         while (stagnant_gens < get_config().max_stagnant_gens &&
                gen_count < get_config().max_gens_count) {
             std::println("Compute tour. Generation: {}", gen_count);
-            Tour curr_tour = ga::run_gen(parent_data.pop, parent_data.fitness_scores,
-                                         parent_data.rng, *loaded_cities);
+            Tour curr_tour = solver.run_gen();
             gen_count++;
 
             double curr_tour_len = tsp::ga::tour_len(curr_tour, *loaded_cities);

@@ -3,6 +3,8 @@
 
 #include "tsp_ga_eax/frontend_launcher.hpp"
 
+#include <whereami++.hpp>
+
 #include <cstdlib>
 #include <filesystem>
 #include <format>

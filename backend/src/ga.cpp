@@ -167,13 +167,13 @@ Tour Ga::run_gen() {
     const std::size_t parent_a_idx = tournament_select_tour();
     const std::size_t parent_b_idx = tournament_select_tour();
 
-    ParentPairData parent_data =
-        tsp::Crossover::init_crossover(pop[parent_a_idx], pop[parent_b_idx], cities);
+    const eax::InitCrossoverResult parent_data =
+        eax::init_crossover(pop[parent_a_idx], pop[parent_b_idx], cities);
 
-    const Edges &edges_a = parent_data.edges_a;
-    const AbCycles &cycles = parent_data.cycles;
-    const AbCycleWeights &weights = parent_data.weights;
-    const std::vector<int> &half_edge_counts = parent_data.cycle_half_edge_counts;
+    const eax::Edges &edges_a = parent_data.edges;
+    const eax::AbCycles &cycles = parent_data.ab_cycles;
+    const eax::AbCycleWeights &weights = parent_data.ab_cycle_weights;
+    const std::vector<int> &half_edge_counts = parent_data.edge_indices;
 
     if (cycles.empty()) {
         return pop[parent_a_idx];
@@ -184,8 +184,7 @@ Tour Ga::run_gen() {
     double best_len = std::numeric_limits<double>::infinity();
 
     for (std::size_t i = 0; i < get_config().num_children; i++) {
-        Tour child =
-            tsp::Crossover::crossover(cycles, edges_a, cities, weights, half_edge_counts, rng);
+        Tour child = eax::crossover(cycles, edges_a, cities, weights, half_edge_counts, rng);
         const double len = tour_len(child, cities);
 
         if (len < best_len) {

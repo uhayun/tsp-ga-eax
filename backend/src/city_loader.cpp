@@ -3,6 +3,7 @@
 #include "tsp_ga_eax/config_loader.hpp"
 
 #include <curl/curl.h>
+#include <dotenv/dotenv.hpp>
 #include <nlohmann/json.hpp>
 
 #include <cstddef>
