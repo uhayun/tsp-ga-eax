@@ -10,7 +10,7 @@ function love.load(arg)
 
     local cities_coords = ipc.fetch_cities()
     print("Cities valid!" .. #cities_coords)
-    ipc.ack() -- Tell backend to send the first tour
+    ipc.ack() -- Acknowledge backend can send the first tour
     ipc.set_nonblocking()
 
     local view = map.get_view(cities_coords)

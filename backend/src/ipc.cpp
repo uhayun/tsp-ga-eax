@@ -23,6 +23,10 @@ namespace tsp::ipc {
 namespace {
 
 using Json = nlohmann::json;
+using namespace std::chrono_literals;
+
+constexpr std::chrono::seconds ACK_TIMEOUT = 10s;
+constexpr std::chrono::seconds LOVE2D_CONN_TIMEOUT = 10s;
 
 // Shapes a collection of cities into a JSON array,
 // followed by a newline to mark the data transmission's termination
@@ -79,7 +83,6 @@ void IpcServer::connect() {
     });
 
     // Block execution until LÖVE2D connects
-    constexpr std::chrono::seconds LOVE2D_CONN_TIMEOUT(10);
     io_.run_for(LOVE2D_CONN_TIMEOUT);
 
     if (!is_connected) {
@@ -100,23 +103,53 @@ void IpcServer::connect() {
 
 void IpcServer::wait_for_ack() {
     char ack{};
+    bool is_timed_out = false;
+    bool is_read_completed = false;
+    std::error_code read_ec;
 
-    asio::read(socket_, asio::buffer(&ack, 1));
+    io_.restart();
+
+    asio::steady_timer timer(io_);
+    timer.expires_after(ACK_TIMEOUT);
+
+    asio::async_read(socket_, asio::buffer(&ack, 1), [&](const std::error_code &ec, std::size_t) {
+        read_ec = ec;
+        is_read_completed = true;
+        timer.cancel();
+    });
+
+    timer.async_wait([&](const std::error_code &ec) {
+        if (!ec && !is_read_completed) {
+            is_timed_out = true;
+            socket_.cancel();
+        }
+    });
+
+    io_.run();
+
+    if (is_timed_out) {
+        throw asio::system_error(asio::error::timed_out,
+                                 "Timed out waiting for LÖVE2D acknowledgement");
+    }
+
+    if (read_ec) {
+        throw asio::system_error(read_ec, "Failed to receive LÖVE2D acknowledgement");
+    }
 
     if (ack != '\n') {
-        throw std::runtime_error("Invalid acknowledgement received from Lua");
+        throw std::runtime_error("Invalid acknowledgement received from LÖVE2D");
     }
 }
 
 void IpcServer::send_cities(const Cities &cities) {
-    std::println("Try sending cities to Lua");
+    std::println("Try sending cities to LÖVE2D");
     asio::write(socket_, asio::buffer(cities_to_json(cities)));
 
     wait_for_ack();
 }
 
 void IpcServer::send_tour(const Tour &tour) {
-    std::println("Try sending tour to Lua");
+    std::println("Try sending tour to LÖVE2D");
     asio::write(socket_, asio::buffer(tour_to_json(tour)));
 
     wait_for_ack();
@@ -179,7 +212,9 @@ void IpcServer::run() {
             send_tour(curr_tour);
         }
     } catch (const asio::system_error &e) {
-        std::println(std::cerr, "LÖVE2D disconnected mid-simulation: {}", e.what());
+        std::println(std::cerr, "IPC communication failed: {}", e.what());
+    } catch (const std::exception &e) {
+        std::println(std::cerr, "Failed during GA simulation: {}", e.what());
     }
 }
 
