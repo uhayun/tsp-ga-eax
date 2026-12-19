@@ -11,7 +11,7 @@ namespace tsp {
 struct Config {
     std::size_t num_cities = 300;
     std::size_t pop_size = 50;
-    std::size_t num_children = 10; // Number of children a parent pair
+    std::size_t num_children = 10; // Several children a parent-pair, keeping the shortest (best)
     std::size_t max_gens_count = 1000;
     std::size_t max_stagnant_gens = 40; // Maximum generations without improvement before stopping
 };

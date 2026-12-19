@@ -34,7 +34,8 @@ cities load() {
 
     std::string response;
 
-    const auto GEONAMES_USERNAME = dotenv::get<std::string>("GEONAMES_USERNAME").value_or("");
+    const std::string GEONAMES_USERNAME =
+        dotenv::get<std::string>("GEONAMES_USERNAME").value_or("");
     if (GEONAMES_USERNAME.empty()) {
         curl_easy_cleanup(curl);
 
@@ -90,8 +91,8 @@ cities load() {
         }
 
         for (const auto &city : data["geonames"]) {
-            cities.push_back(
-                {std::stod(city["lat"].get<double>()), std::stod(city["lng"].get<double>())});
+            cities.push_back({std::stod(city["lat"].get<std::string>()),
+                              std::stod(city["lng"].get<std::string>())});
         }
     } catch (const Json::parse_error &e) {
         throw std::runtime_error(std::format("Failed to parse JSON response: {}\n", e.what()));
