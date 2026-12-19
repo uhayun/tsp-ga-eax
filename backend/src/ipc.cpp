@@ -201,6 +201,8 @@ void IpcServer::run() {
 
             double curr_tour_len = tsp::ga::tour_len(curr_tour, *loaded_cities);
 
+            std::println("gen {} len {:.1f} best {:.1f}", gen_count, curr_tour_len, best_tour_len);
+
             // Tour improved
             if (curr_tour_len < best_tour_len) {
                 best_tour_len = curr_tour_len;
