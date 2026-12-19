@@ -5,8 +5,8 @@
 #include "tsp_ga_eax/distance.hpp"
 #include "tsp_ga_eax/frontend_launcher.hpp"
 #include "tsp_ga_eax/ga.hpp"
+#include "tsp_ga_eax/tour.hpp"
 
-#include <asio.hpp>
 #include <nlohmann/json.hpp>
 
 #include <chrono>
@@ -26,7 +26,7 @@ using Json = nlohmann::json;
 
 // Shapes a collection of cities into a JSON array,
 // followed by a newline to mark the data transmission's termination
-std::string cities_to_json(const cities &cities) {
+std::string cities_to_json(const Cities &cities) {
     Json json = Json::array();
 
     for (const City &city : cities) {
@@ -42,74 +42,106 @@ std::string tour_to_json(const Tour &tour) { return Json(tour).dump() + '\n'; }
 
 } // namespace
 
-void run() {
-    using tcp = asio::ip::tcp;
+IpcServer::IpcServer() : socket_(io_) {}
 
-    asio::io_context io;
-
-    std::optional<tcp::acceptor> acceptor;
-    tcp::socket socket(io);
-    std::optional<Cities> cities;
-
-    constexpr unsigned short FALLBACK_PORT_NUM = 56767;
-
+void IpcServer::init() {
     try {
         try {
             // Port 0: the OS assigns a free private port
-            acceptor.emplace(io, tcp::endpoint(asio::ip::address_v4::loopback(), 0));
+            acceptor_.emplace(io_, tcp::endpoint(asio::ip::address_v4::loopback(), 0));
         } catch (const asio::system_error &) {
-            acceptor.emplace(io,
-                             tcp::endpoint(asio::ip::address_v4::loopback(), FALLBACK_PORT_NUM));
+            acceptor_.emplace(io_,
+                              tcp::endpoint(asio::ip::address_v4::loopback(), FALLBACK_PORT_NUM));
         }
 
         // Actual port number in use: dynamic, private from the OS (or the fallback)
-        const unsigned short port_num = acceptor->local_endpoint().port();
+        const unsigned short port_num = acceptor_->local_endpoint().port();
 
         std::println("IPC server connection listening on port: {}", port_num);
 
         frontend::launch(port_num);
     } catch (const asio::system_error &e) {
         std::println(std::cerr, "Network initialization failed: {}", e.what());
-        return;
+        throw;
     } catch (const std::exception &e) {
         std::println(std::cerr, "Failed to launch LÖVE2D frontend: {}", e.what());
+        throw;
+    }
+}
+
+void IpcServer::connect() {
+    bool is_connected = false;
+    std::error_code accept_ec;
+
+    acceptor_->async_accept(socket_, [&](const std::error_code &ec) {
+        accept_ec = ec;
+        is_connected = true;
+    });
+
+    // Block execution until LÖVE2D connects
+    constexpr std::chrono::seconds LOVE2D_CONN_TIMEOUT(10);
+    io_.run_for(LOVE2D_CONN_TIMEOUT);
+
+    if (!is_connected) {
+        acceptor_->cancel();
+        throw std::runtime_error(
+            std::format("LÖVE2D didn't connect in time ({}s)", LOVE2D_CONN_TIMEOUT.count()));
+    }
+
+    if (accept_ec) {
+        throw std::system_error(accept_ec, "Failed to accept connection from LÖVE2D");
+    }
+
+    std::println("Connected!");
+
+    // Disable Nagle's algorithm so tours are sent immediately instead of being buffered
+    socket_.set_option(tcp::no_delay(true));
+}
+
+void IpcServer::wait_for_ack() {
+    char ack{};
+
+    asio::read(socket_, asio::buffer(&ack, 1));
+
+    if (ack != '\n') {
+        throw std::runtime_error("Invalid acknowledgement received from Lua");
+    }
+}
+
+void IpcServer::send_cities(const Cities &cities) {
+    std::println("Try sending cities to Lua");
+    asio::write(socket_, asio::buffer(cities_to_json(cities)));
+
+    wait_for_ack();
+}
+
+void IpcServer::send_tour(const Tour &tour) {
+    std::println("Try sending tour to Lua");
+    asio::write(socket_, asio::buffer(tour_to_json(tour)));
+
+    wait_for_ack();
+}
+
+void IpcServer::run() {
+    std::optional<Cities> loaded_cities;
+
+    try {
+        init();
+    } catch (const asio::system_error &) {
+        return;
+    } catch (const std::exception &) {
         return;
     }
 
     try {
-        bool connected = false;
-        std::error_code accept_ec;
-
-        acceptor->async_accept(socket, [&](const std::error_code &ec) {
-            accept_ec = ec;
-            connected = true;
-        });
-
-        // Block execution until LÖVE2D connects
-        constexpr std::chrono::seconds LOVE2D_CONN_TIMEOUT(10);
-        io.run_for(LOVE2D_CONN_TIMEOUT);
-
-        if (!connected) {
-            acceptor->cancel();
-            throw std::runtime_error(
-                std::format("LÖVE2D didn't connect in time ({}s)", LOVE2D_CONN_TIMEOUT.count()));
-        }
-
-        if (accept_ec) {
-            throw std::system_error(accept_ec, "Failed to accept connection from LÖVE2D");
-        }
-
-        std::println("Connected!");
-
-        // Disable Nagle's algorithm so tours are sent immediately instead of being buffered
-        socket.set_option(tcp::no_delay(true));
+        connect();
 
         // Build & send once the cities array to LÖVE2D
         std::println("Load cities");
-        cities = cities::load();
+        loaded_cities = cities::load();
 
         std::println("Try sending cities");
-        asio::write(socket, asio::buffer(ipc::cities_to_json(*cities)));
+        send_cities(*loaded_cities);
         std::println("Cities sent");
     } catch (const std::system_error &e) {
         std::println(std::cerr, "TCP handshake failed: {}", e.what());
@@ -121,7 +153,7 @@ void run() {
 
     try {
         std::println("Initialize GA");
-        InitCrossoverResult parent_data = ga::init_ga(*cities);
+        InitCrossoverResult parent_data = ga::init_ga(*loaded_cities);
 
         std::size_t gen_count = 0;
         std::size_t stagnant_gens = 0;
@@ -130,11 +162,11 @@ void run() {
         // Temporary end-condition, later will benchmark/further check
         while (stagnant_gens < Config::MAX_STAGNANT_GENS && gen_count < Config::MAX_GEN_COUNT) {
             std::println("Compute tour. Generation: {}", gen_count);
-            Tour curr_tour =
-                ga::run_gen(parent_data.pop, parent_data.fitness_scores, parent_data.rng, *cities);
+            Tour curr_tour = ga::run_gen(parent_data.pop, parent_data.fitness_scores,
+                                         parent_data.rng, *loaded_cities);
             gen_count++;
 
-            double curr_tour_len = tsp::ga::tour_len(curr_tour, *cities);
+            double curr_tour_len = tsp::ga::tour_len(curr_tour, *loaded_cities);
 
             // Tour improved
             if (curr_tour_len < best_tour_len) {
@@ -144,12 +176,7 @@ void run() {
                 stagnant_gens++;
             }
 
-            // Send the chosen tour to LÖVE2D to draw each generation
-            std::println("Try sending tour to Lua");
-            asio::write(socket, asio::buffer(tour_to_json(curr_tour)));
-
-            char ack;
-            asio::read(socket, asio::buffer(&ack, 1));
+            send_tour(curr_tour);
         }
     } catch (const asio::system_error &e) {
         std::println(std::cerr, "LÖVE2D disconnected mid-simulation: {}", e.what());

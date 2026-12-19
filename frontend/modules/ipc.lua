@@ -6,7 +6,7 @@ local client
 local M = {}
 
 function M.connect(port_num)
-    local address = "localhost"
+    local address = "127.0.0.1"
 
     print("Connecting to port: " .. port_num)
 
@@ -72,12 +72,22 @@ function M.close()
         client:close()
         client = nil
     end
+
+    pending = ""
 end
 
 function M.ack()
-    if client then
-        client:send("\n")
+    if not client then
+        return false
     end
+
+    local valid, err = client:send("\n")
+
+    if not valid then
+        error("Failed to acknowledge backend: " .. tostring(err))
+    end
+
+    return true
 end
 
 function M.set_nonblocking()

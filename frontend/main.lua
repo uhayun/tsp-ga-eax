@@ -10,6 +10,7 @@ function love.load(arg)
 
     local cities_coords = ipc.fetch_cities()
     print("Cities valid!" .. #cities_coords)
+    ipc.ack() -- Tell backend to send the first tour
     ipc.set_nonblocking()
 
     local view = map.get_view(cities_coords)
@@ -45,8 +46,6 @@ function love.update()
 end
 
 function love.draw()
-    print("Start drawing")
-
     -- Reset background color to white to avoid tinting stuff when drawing
     love.graphics.setColor(1, 1, 1)
 
@@ -77,7 +76,6 @@ function love.draw()
 end
 
 function love.resize()
-    print("Resizing")
     SCALE, OFFSET_X, OFFSET_Y = map.get_map_placement(MAP_IMG)
 end
 
