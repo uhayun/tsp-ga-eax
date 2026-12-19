@@ -4,12 +4,14 @@
 #include <glaze/glaze.hpp>
 #include <glaze/toml.hpp>
 
+#include <cstdint>
 #include <expected>
 #include <filesystem>
 #include <format>
 #include <fstream>
 #include <string>
 #include <system_error>
+#include <utility>
 
 namespace {
 
@@ -20,6 +22,12 @@ constexpr std::uintmax_t MAX_CONFIG_FILE_SIZE_BYTES = 16 * 1024;
 } // namespace
 
 namespace tsp {
+
+namespace {
+
+Config g_config;
+
+} // namespace
 
 std::expected<Config, std::string> ConfigLoader::load(int argc, char *argv[]) const {
     Config config{};
@@ -136,5 +144,9 @@ std::expected<void, std::string> ConfigLoader::validate(const Config &config) co
 
     return {};
 }
+
+const Config &get_config() { return g_config; }
+
+void set_config(Config cfg) { g_config = std::move(cfg); }
 
 } // namespace tsp

@@ -34,4 +34,10 @@ class ConfigLoader {
     std::expected<void, std::string> validate(const Config &config) const;
 };
 
+// Read-only access to the active configuration
+const Config &get_config();
+
+// Sets the active configuration, call once from main
+void set_config(Config config);
+
 } // namespace tsp

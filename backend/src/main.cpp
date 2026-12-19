@@ -4,14 +4,23 @@
 #include <dotenv/dotenv.hpp>
 
 #include <iostream>
+#include <expected
 #include <print>
 #include <stdexcept>
 #include <string>
 
 using namespace tsp;
 
-int main() {
+int main(int argc, char *argv[]) {
     dotenv::load(".env");
+
+    // Load config: defaults -> config.toml -> CLI overrides, then validate
+    const std::expected<Config, std::string> config = ConfigLoader{}.load(argc, argv);
+    if (!config) {
+        std::cerr << config.error() << '\n';
+        return 1;
+    }
+    tsp::set_config(*config);
 
     const auto username = dotenv::get<std::string>("GEONAMES_USERNAME");
     std::println("GEONAMES_USERNAME loaded: {}", username.has_value());
