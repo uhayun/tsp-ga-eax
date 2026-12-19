@@ -1,6 +1,6 @@
 #include "tsp_ga_eax/ga.hpp"
 
-#include "tsp_ga_eax/config.hpp"
+#include "tsp_ga_eax/config_loader.hpp"
 #include "tsp_ga_eax/crossover.hpp"
 #include "tsp_ga_eax/distance.hpp"
 
@@ -23,7 +23,7 @@ namespace {
 // getting the nearest unvisited each iteration to be the next city
 Tour build_greedy_tour(const Cities &cities, std::mt19937_64 &rng) {
     std::size_t num_cities = cities.size();
-    std::vector<bool> visited(num_cities, false);
+    std::vector<bool> is_visited(num_cities, false);
 
     // Get a random start city
     std::uniform_int_distribution<std::size_t> distrib(0, num_cities - 1);
@@ -33,7 +33,7 @@ Tour build_greedy_tour(const Cities &cities, std::mt19937_64 &rng) {
     Tour tour;
     tour.reserve(num_cities);
     tour.push_back(start_city_idx);
-    visited[start_city_idx] = true;
+    is_visited[start_city_idx] = true;
 
     for (std::size_t i = 1; i < num_cities; i++) {
         std::size_t curr_city_idx = tour.back();
@@ -44,7 +44,7 @@ Tour build_greedy_tour(const Cities &cities, std::mt19937_64 &rng) {
 
         // Find next unused nearest city
         for (std::size_t cand_city_idx = 0; cand_city_idx < num_cities; cand_city_idx++) {
-            if (visited[cand_city_idx]) {
+            if (is_visited[cand_city_idx]) {
                 continue;
             }
 
@@ -63,7 +63,7 @@ Tour build_greedy_tour(const Cities &cities, std::mt19937_64 &rng) {
         }
 
         tour.push_back(nearest_city_idx);
-        visited[nearest_city_idx] = true;
+        is_visited[nearest_city_idx] = true;
     }
 
     return tour;
@@ -111,13 +111,13 @@ void improve_tour(Tour &tour, const Cities &cities) {
 // Builds initial population of POP_SIZE tours,
 // each constructed greedily then improved with a search heuristic
 void Ga::build_init_pop() {
-    pop.reserve(Config::POP_SIZE);
+    pop.reserve(get_config().pop_size);
 
-    for (std::size_t i = 0; i < Config::POP_SIZE; i++) {
+    for (std::size_t i = 0; i < get_config().pop_size; i++) {
         Tour tour = build_greedy_tour(cities, rng);
         improve_tour(tour, cities);
         pop.push_back(std::move(tour));
-        std::println("Initial tour {}/{}", i + 1, Config::POP_SIZE);
+        std::println("Initial tour {}/{}", i + 1, get_config().pop_size);
     }
 }
 
@@ -183,7 +183,7 @@ Tour Ga::run_gen() {
 
     double best_len = std::numeric_limits<double>::infinity();
 
-    for (int i = 0; i < Config::NUM_CHILDREN; i++) {
+    for (std::size_t i = 0; i < get_config().num_children; i++) {
         Tour child =
             tsp::Crossover::crossover(cycles, edges_a, cities, weights, half_edge_counts, rng);
         const double len = tour_len(child, cities);

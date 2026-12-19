@@ -1,7 +1,7 @@
 #include "tsp_ga_eax/ipc.hpp"
 
 #include "tsp_ga_eax/city_loader.hpp"
-#include "tsp_ga_eax/config.hpp"
+#include "tsp_ga_eax/config_loader.hpp"
 #include "tsp_ga_eax/distance.hpp"
 #include "tsp_ga_eax/frontend_launcher.hpp"
 #include "tsp_ga_eax/ga.hpp"
@@ -193,7 +193,8 @@ void IpcServer::run() {
         double best_tour_len = std::numeric_limits<double>::max();
 
         // Temporary end-condition, later will benchmark/further check
-        while (stagnant_gens < Config::MAX_STAGNANT_GENS && gen_count < Config::MAX_GEN_COUNT) {
+        while (stagnant_gens < get_config().max_stagnant_gens &&
+               gen_count < get_config().max_gens_count) {
             std::println("Compute tour. Generation: {}", gen_count);
             Tour curr_tour = ga::run_gen(parent_data.pop, parent_data.fitness_scores,
                                          parent_data.rng, *loaded_cities);

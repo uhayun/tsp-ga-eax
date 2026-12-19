@@ -1,6 +1,6 @@
 #include "tsp_ga_eax/city_loader.hpp"
 
-#include "tsp_ga_eax/config.hpp"
+#include "tsp_ga_eax/config_loader.hpp"
 
 #include <curl/curl.h>
 #include <nlohmann/json.hpp>
@@ -25,7 +25,7 @@ static std::size_t curl_write_cb(void *contents, std::size_t size, std::size_t c
 
 } // namespace
 
-cities load() {
+Cities load() {
     CURL *curl = curl_easy_init();
 
     if (!curl) {
@@ -44,7 +44,7 @@ cities load() {
 
     const std::string url = std::format("https://secure.geonames.org/searchJSON"
                                         "?country=US&featureClass=P&maxRows={}&username={}",
-                                        Config::NUM_CITIES, GEONAMES_USERNAME);
+                                        get_config().num_cities, GEONAMES_USERNAME);
 
     curl_easy_setopt(curl, CURLOPT_URL, url.c_str());
     curl_easy_setopt(curl, CURLOPT_WRITEFUNCTION, curl_write_cb);
@@ -81,7 +81,7 @@ cities load() {
 
     curl_easy_cleanup(curl);
 
-    cities cities;
+    Cities loaded_cities;
 
     try {
         auto data = Json::parse(response);
@@ -91,8 +91,8 @@ cities load() {
         }
 
         for (const auto &city : data["geonames"]) {
-            cities.push_back({std::stod(city["lat"].get<std::string>()),
-                              std::stod(city["lng"].get<std::string>())});
+            loaded_cities.push_back({std::stod(city["lat"].get<std::string>()),
+                                     std::stod(city["lng"].get<std::string>())});
         }
     } catch (const Json::parse_error &e) {
         throw std::runtime_error(std::format("Failed to parse JSON response: {}\n", e.what()));
@@ -100,7 +100,7 @@ cities load() {
         throw std::runtime_error(std::format("JSON exception occurred: {}\n", e.what()));
     }
 
-    return cities;
+    return loaded_cities;
 }
 
 } // namespace tsp::cities
