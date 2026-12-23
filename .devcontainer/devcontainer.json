@@ -1,5 +1,15 @@
 {
-  "image": "mcr.microsoft.com/devcontainers/universal:2",
-  "features": { "ghcr.io/devcontainers/features/desktop-lite:1": {} },
-  "forwardPorts": [6080]
+  "image": "mcr.microsoft.com/devcontainers/universal:6",
+  "features": {
+    "ghcr.io/devcontainers/features/desktop-lite:1": {}
+  },
+  "forwardPorts": [
+    6080
+  ],
+  "containerEnv": {
+    "APPIMAGE_EXTRACT_AND_RUN": "1",
+    "LIBGL_ALWAYS_SOFTWARE": "1",
+    "LUA_CPATH": "${containerWorkspaceFolder}/build/?.so;;"
+  },
+  "postCreateCommand": "sudo add-apt-repository -y ppa:ubuntu-toolchain-r/test && sudo apt-get update && sudo apt-get install -y gcc-15 g++-15 ninja-build libssl-dev libgl1 libgl1-mesa-dri && pip install --upgrade 'cmake>=4'"
 }
