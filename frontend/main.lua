@@ -1,6 +1,5 @@
 local ipc = require("modules.ipc")
 local map = require("modules.map")
-local mercator = require("modules.pseudo_mercator")
 
 local FALLBACK_PORT_NUM = 56767 -- Inside of IANA private/dynamic range (49152–65535)
 
@@ -19,7 +18,7 @@ function love.load(arg)
 
     SCALE, OFFSET_X, OFFSET_Y = map.get_map_placement(MAP_IMG)
 
-    CITIES_ORDERED_PAIR = mercator.project_all(cities_coords)
+    CITIES_ORDERED_PAIR = map.project_to_img(cities_coords, view, MAP_IMG)
     print("Done loading")
 end
 
@@ -49,8 +48,13 @@ function love.draw()
     -- Reset background color to white to avoid tinting stuff when drawing
     love.graphics.setColor(1, 1, 1)
 
-    -- Draw pre-rendered map image scaled to fill up the entire window (background)
-    love.graphics.draw(MAP_IMG, OFFSET_X, OFFSET_Y, 0, SCALE, SCALE)
+    love.graphics.push()
+    love.graphics.translate(OFFSET_X, OFFSET_Y)
+    love.graphics.scale(SCALE)
+
+    love.graphics.draw(MAP_IMG, 0, 0)
+    love.graphics.setLineWidth(2 / SCALE) -- stays 2 px on screen
+
 
     -- Draw tour on map each generation
     if CURR_TOUR then
@@ -72,6 +76,7 @@ function love.draw()
         end
     end
 
+    love.graphics.pop()
     love.graphics.setColor(1, 1, 1)
 end
 

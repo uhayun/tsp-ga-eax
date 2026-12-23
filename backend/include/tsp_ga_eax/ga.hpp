@@ -15,8 +15,11 @@ class Ga {
 
     // Runs one generation of the GA (EAX adapted - no mutation step):
     // parents selection, offspring evaluation, offspring replacement.
-    // Returns the best of NUM_CHILDREN offspring children
-    Tour run_gen();
+    // The best child replaces parent A, unless it is longer
+    void run_gen();
+
+    // Returns the shortest tour in the population
+    const Tour &best_tour() const;
 
   private:
     const Cities &cities;

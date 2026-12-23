@@ -77,6 +77,23 @@ function M.get_view(cities_coords)
     }
 end
 
+function M.project_to_img(cities_coords, view, map_img)
+    -- Width of the whole world in image pixels at this zoom
+    local world_px = MAP_SIZE_ZOOM0 * 2 ^ view.zoom * MAP_SCALE
+
+    local center = mercator.project_all({ { lat = view.center_lat, lng = view.center_lng } })[1]
+    local half_w, half_h = map_img:getWidth() / 2, map_img:getHeight() / 2
+
+    local pts = mercator.project_all(cities_coords)
+    for _, pt in ipairs(pts) do
+        -- distance from center, in pixels, measured from the image's middle
+        pt.x = half_w + (pt.x - center.x) * world_px
+        pt.y = half_h + (pt.y - center.y) * world_px
+    end
+
+    return pts
+end
+
 -- Sign a request URL with a Google URL signing secret
 -- Lua equivalent to: https://developers.google.com/maps/documentation/maps-static/digital-signature#python
 local function sign_url(input_url, secret)

@@ -196,9 +196,10 @@ void IpcServer::run() {
         while (stagnant_gens < get_config().max_stagnant_gens &&
                gen_count < get_config().max_gens_count) {
             std::println("Compute tour. Generation: {}", gen_count);
-            Tour curr_tour = solver.run_gen();
+            solver.run_gen();
             gen_count++;
 
+            const Tour &curr_tour = solver.best_tour();
             double curr_tour_len = tsp::ga::tour_len(curr_tour, *loaded_cities);
 
             std::println("gen {} len {:.1f} best {:.1f}", gen_count, curr_tour_len, best_tour_len);

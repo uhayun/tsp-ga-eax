@@ -163,7 +163,7 @@ Ga::Ga(const Cities &cities) : cities(cities), rng(std::random_device{}()) {
     }
 }
 
-Tour Ga::run_gen() {
+void Ga::run_gen() {
     const std::size_t parent_a_idx = tournament_select_tour();
     const std::size_t parent_b_idx = tournament_select_tour();
 
@@ -176,11 +176,10 @@ Tour Ga::run_gen() {
     const std::vector<int> &half_edge_counts = parent_data.edge_indices;
 
     if (cycles.empty()) {
-        return pop[parent_a_idx];
+        return;
     }
 
     Tour best_child;
-
     double best_len = std::numeric_limits<double>::infinity();
 
     for (std::size_t i = 0; i < get_config().num_children; i++) {
@@ -194,13 +193,16 @@ Tour Ga::run_gen() {
     }
 
     if (best_len > tour_len(pop[parent_a_idx], cities)) {
-        return pop[parent_a_idx];
+        return;
     }
 
-    pop[parent_a_idx] = best_child;
     fitness_scores[parent_a_idx] = compute_fitness_score(best_child);
+    pop[parent_a_idx] = std::move(best_child);
+}
 
-    return best_child;
+const Tour &Ga::best_tour() const {
+    return pop[std::ranges::distance(fitness_scores.begin(),
+                                     std::ranges::max_element(fitness_scores))];
 }
 
 } // namespace tsp::ga
