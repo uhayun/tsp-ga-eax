@@ -15,7 +15,7 @@ local PADDING = 1.05       -- Extra 5% room - so no city could lie on map edge
 
 local function build_markers(cities)
     -- Small, red markers (pins) for each city of the TSP
-    local markers = "size:tiny|color:red"
+    local markers = "size:tiny" -- Default `|color:red` enabled, save characters of the HTTP request to GCP
 
     for _, city in ipairs(cities) do
         markers = markers .. string.format("|%.5f,%.5f", city.lat, city.lng)

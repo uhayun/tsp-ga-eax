@@ -25,7 +25,7 @@ class Ga {
     const Cities &cities;
 
     Tours pop;
-    std::vector<double> fitness_scores;
+    std::vector<double> fitness_scores; // Tour lengthes, the shorter - the better
     std::mt19937_64 rng;
 
     // Builds initial population of POP_SIZE tours,
