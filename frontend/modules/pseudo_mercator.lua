@@ -15,6 +15,7 @@ local function project(lng, lat)
     return x, y
 end
 
+-- Projects a list of geographic city coordinates into Web Mercator coordinates
 function M.project_all(cities_coords)
     local cities_ordered_pair = {}
 
@@ -25,6 +26,7 @@ function M.project_all(cities_coords)
     return cities_ordered_pair
 end
 
+-- Converts Web Mercator coordinates back into geographic latitude and longitude
 function M.unproject(x, y)
     local lng = x * 360 - 180
     local lat = math.deg(2 * math.atan(math.exp((0.5 - y) * 2 * math.pi)) - math.pi / 2)

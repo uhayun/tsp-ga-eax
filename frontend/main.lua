@@ -53,7 +53,7 @@ function love.draw()
     love.graphics.scale(SCALE)
 
     love.graphics.draw(MAP_IMG, 0, 0)
-    love.graphics.setLineWidth(2 / SCALE) -- stays 2 px on screen
+    love.graphics.setLineWidth(2 / SCALE) -- stays 2px on screen
 
 
     -- Draw tour on map each generation
@@ -65,7 +65,6 @@ function love.draw()
         local STEP = (BRIGHTEST - DARKEST) / math.max((N - 1), 1)
 
         for i = 1, N do
-            -- C++ is 0-based, Lua is 1-based - so add to the tour indices
             local city = CITIES_ORDERED_PAIR[CURR_TOUR[i] + 1]
             local next_city = CITIES_ORDERED_PAIR[CURR_TOUR[i % N + 1] + 1]
 
@@ -85,6 +84,5 @@ function love.resize()
 end
 
 function love.quit()
-    print("Quitting!")
     ipc.close()
 end

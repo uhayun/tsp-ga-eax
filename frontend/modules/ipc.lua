@@ -5,6 +5,7 @@ local client
 
 local M = {}
 
+-- Connects the client to localhost on with an unoccupied genarated port number (15s timeout) using TCP protocol, throwing an error on failure
 function M.connect(port_num)
     local address = "127.0.0.1"
 
@@ -12,7 +13,7 @@ function M.connect(port_num)
 
     client = socket.tcp()
 
-    -- If not connected within N seconds, throw an error
+    -- If not connected within 15 seconds, throw an error
     client:settimeout(15)
 
     local valid, err = client:connect(address, port_num)
@@ -21,6 +22,7 @@ function M.connect(port_num)
     end
 end
 
+--- Reads a line of JSON from the TCP connection and returns the decoded cities array, throwing an error on read or parse failure
 function M.fetch_cities()
     local buffer, err = client:receive("*l")
     if not buffer then
@@ -67,6 +69,7 @@ function M.fetch_tour()
     return decoded
 end
 
+-- On window close, closes the active TCP connection and clears the pending buffer
 function M.close()
     if client then
         client:close()
@@ -76,6 +79,7 @@ function M.close()
     pending = ""
 end
 
+--- Sends a newline acknowledgment to the backend. Returns `false` if disconnected or throws on send failure
 function M.ack()
     if not client then
         return false
@@ -90,6 +94,7 @@ function M.ack()
     return true
 end
 
+-- Switches the TCP connection to non-blocking mode by setting its timeout to 0
 function M.set_nonblocking()
     return client:settimeout(0)
 end

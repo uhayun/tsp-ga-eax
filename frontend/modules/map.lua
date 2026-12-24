@@ -13,8 +13,8 @@ local MAP_SIZE_ZOOM0 = 256 -- Points-wide for zoom 0
 local MAX_ZOOM = 18        -- The max zoom Google Maps Static API allows
 local PADDING = 1.05       -- Extra 5% room - so no city could lie on map edge
 
+-- Builds and returns red map markers (pins) for each city of the TSP in a string, to later be added to the HTTP request to GCP
 local function build_markers(cities)
-    -- Small, red markers (pins) for each city of the TSP
     local markers = "size:tiny" -- Default `|color:red` enabled, save characters of the HTTP request to GCP
 
     for _, city in ipairs(cities) do
@@ -24,6 +24,7 @@ local function build_markers(cities)
     return markers
 end
 
+-- Builds and returns the bounding box (`min_x`, `max_x`, `min_y`, `max_y`) enclosing all coordinates in `cities_ordered_pair`.
 local get_bounding_map_frame = function(cities_ordered_pair)
     local bounds = {
         min_x = math.huge,
@@ -43,12 +44,14 @@ local get_bounding_map_frame = function(cities_ordered_pair)
     return bounds
 end
 
+-- Computes the midpoint of the map bounds and returns its unprojected geographic center coordinates
 local function get_map_center(bounds)
     local midd_x, midd_y = (bounds.min_x + bounds.max_x) / 2, (bounds.min_y + bounds.max_y) / 2
 
     return mercator.unproject(midd_x, midd_y)
 end
 
+-- Returns the highest integer zoom level that fits the padded bounds inside the map dimensions
 local function get_map_zoom(bounds)
     local frame_w, frame_h =
         (bounds.max_x - bounds.min_x) * PADDING, (bounds.max_y - bounds.min_y) * PADDING
@@ -65,6 +68,7 @@ local function get_map_zoom(bounds)
     return 0
 end
 
+-- Computes and returns the map center coordinates and zoom level needed to frame all city coordinates
 function M.get_view(cities_coords)
     local bounds = get_bounding_map_frame(mercator.project_all(cities_coords))
 
@@ -77,6 +81,7 @@ function M.get_view(cities_coords)
     }
 end
 
+-- Projects geographic city coordinates into pixel coordinates on the map image for the given view
 function M.project_to_img(cities_coords, view, map_img)
     -- Width of the whole world in image pixels at this zoom
     local world_px = MAP_SIZE_ZOOM0 * 2 ^ view.zoom * MAP_SCALE
@@ -119,6 +124,7 @@ end
 
 local max_url_len = 16384 -- 16 KB
 
+--- Builds and signs a Google Maps Static API URL for the given cities and map view, returning an error message if it exceeds the maximum length
 function M.build_url(cities, view)
     local api_key = os.getenv("GOOGLE_MAPS_STATIC_API_KEY_PRIMARY")
         or os.getenv("GOOGLE_MAPS_STATIC_API_KEY_ALTERNATIVE")
@@ -174,6 +180,7 @@ local is_png = function(img)
     return img:sub(1, 8) == png_sig
 end
 
+-- Downloads a map image from the given URL and returns a LÖVE2D image object (or nil and an error message on failure)
 function M.fetch(url_map)
     print("Map requesting begins")
 
@@ -205,6 +212,7 @@ function M.fetch(url_map)
     return love.graphics.newImage(love.filesystem.newFileData(body, "map.png"))
 end
 
+-- Calculates the uniform scale factor and centered screen offsets needed to fit the map image inside the window with no distortion
 function M.get_map_placement(map_img)
     local win_w, win_h = love.graphics.getDimensions()
     local img_w, img_h = map_img:getWidth(), map_img:getHeight()
