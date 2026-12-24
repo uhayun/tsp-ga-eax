@@ -58,7 +58,7 @@ using TaggedEdges = std::vector<TaggedEdge>;
 using AbGraph = std::vector<std::vector<TaggedEdge>>;
 using AbCycle = std::vector<TaggedEdge>;
 using AbCycles = std::vector<AbCycle>; // Full set of AB-cycles from the AB-graph
-using ESet = std::vector<AbCycle>;     // Selected subset forming the E-set
+using ESet = std::vector<std::size_t>;     // Selected subset forming the E-set
 using Subtours = std::vector<Edges>;
 
 // Extracts all edges from a tour

@@ -412,21 +412,17 @@ ESet select_e_set(const AbCycles &cycles, const AbCycleWeights &weights,
         anchor_cycle_idx, initial_cycles_idxs, weights.shared_cities_total,
         weights.shared_cities_between, MAX_CONSECUTIVE_STAGNANT_ITERS, MAX_FROZEN_ITERS);
 
-    ESet e_set;
-    for (auto idx : best_indices) {
-        e_set.push_back(cycles[idx]);
-    }
-
-    return e_set;
+    return best_indices;
 }
 
-EdgeSet build_initial_offspring_edges(const Edges &edges_a, const ESet &e_set) {
+EdgeSet build_initial_offspring_edges(
+    const Edges &edges_a,
+    const AbCycles &cycles,
+    const ESet &e_set) {
     EdgeSet initial_offspring_edges = build_edge_set(edges_a);
 
-    for (const auto &cycle : e_set) {
-
-        for (const auto &te : cycle) {
-
+    for (const auto cycle_idx : e_set) {
+        for (const auto &te : cycles[cycle_idx]) {
             if (te.parent == Parent::A) {
                 initial_offspring_edges.erase(normalize_edge(te.edge));
             } else {
@@ -440,14 +436,20 @@ EdgeSet build_initial_offspring_edges(const Edges &edges_a, const ESet &e_set) {
 
 Subtours decompose_edges_into_subtours(const EdgeSet &initial_offspring_edges,
                                        const std::size_t &num_cities) {
-    std::vector<std::vector<std::size_t>> adj(num_cities);
+    std::vector<std::array<std::size_t, 2>> adj(num_cities);
+    std::vector<std::size_t> degree(num_cities, 0);
 
     // Build an adjencency graph to find out which are which neighbors
     // to walk down `initial_offspring_edges`
     for (const auto &edge : initial_offspring_edges) {
-        adj[edge.from].push_back(edge.to);
-        adj[edge.to].push_back(edge.from);
+        assert(degree[edge.from] < 2);
+        assert(degree[edge.to] < 2);
+
+        adj[edge.from][degree[edge.from]++] = edge.to;
+        adj[edge.to][degree[edge.to]++] = edge.from;
     }
+
+    assert(std::ranges::all_of(degree, [](std::size_t d) { return d == 2; }));
 
     // Keep track of visited cities
     // to know where to start a new "walk" (where a new subtour begins)
@@ -693,7 +695,7 @@ Tour crossover(const AbCycles &cycles, const Edges &edges_a, const Cities &citie
     // Step 4: Generate an intermediate solution from parent-A by removing the edges of E-set's
     // A-edges and
     //         adding the edges of E-set's B-edges
-    const EdgeSet initial_offspring_edges = build_initial_offspring_edges(edges_a, e_set);
+    const EdgeSet initial_offspring_edges = build_initial_offspring_edges(edges_a, cycles, e_set);
 
     // Step 5: connect all sub-tours into a tour to generate a valid offspring
     Subtours subtours = decompose_edges_into_subtours(initial_offspring_edges, cities.size());

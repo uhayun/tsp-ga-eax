@@ -143,7 +143,7 @@ std::size_t Ga::tournament_select_tour(const int NUM_CANDS) {
         const std::size_t cand_idx = distrib(rng);
         const double cand_score = fitness_scores[cand_idx];
 
-        if (best_score < cand_score) {
+        if (cand_score < best_score) {
             // Current candidate becomes the best candidate
             best_cand_idx = cand_idx;
             best_score = cand_score;
@@ -158,8 +158,8 @@ Ga::Ga(const Cities &cities) : cities(cities), rng(std::random_device{}()) {
 
     fitness_scores.reserve(pop.size());
 
-    for (const Tour &tour : pop) {
-        fitness_scores.push_back(compute_fitness_score(tour));
+    for (const auto &tour : pop) {
+        fitness_scores.push_back(tour_len(tour, cities));
     }
 }
 
@@ -192,17 +192,17 @@ void Ga::run_gen() {
         }
     }
 
-    if (best_len > tour_len(pop[parent_a_idx], cities)) {
+    if (best_len > fitness_scores[parent_a_idx]) {
         return;
     }
 
-    fitness_scores[parent_a_idx] = compute_fitness_score(best_child);
+    fitness_scores[parent_a_idx] = best_len;
     pop[parent_a_idx] = std::move(best_child);
 }
 
 const Tour &Ga::best_tour() const {
     return pop[std::ranges::distance(fitness_scores.begin(),
-                                     std::ranges::max_element(fitness_scores))];
+                                     std::ranges::min_element(fitness_scores))];
 }
 
 } // namespace tsp::ga
