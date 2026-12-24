@@ -8,7 +8,7 @@
 
 namespace tsp::ga {
 
-// Returns (air) distance in km between 2 points using Haversine formula
+// Returns air distance [km] between 2 points using Haversine formula
 // < ~0.5% error (typically less), not worth using more precise formulas (e.g., Vincenty's)
 inline double compute_haversine_distance(const City &city1, const City &city2) {
     // Convert coordinates (in degrees) to radians
@@ -36,7 +36,7 @@ inline double compute_haversine_distance(const City &city1, const City &city2) {
 
 // Wrapper function for computing distance between the edge's 2 cities
 // using `compute_haversine_distance`
-inline double get_edge_len(const Edge &edge, const Cities &cities) {
+inline double compute_edge_len(const Edge &edge, const Cities &cities) {
     const City &from = cities[edge.from];
     const City &to = cities[edge.to];
 
@@ -44,10 +44,10 @@ inline double get_edge_len(const Edge &edge, const Cities &cities) {
 }
 
 // Computes total distance of a tour by summing the distances between consecutive cities
-inline double tour_len(const Tour &tour, const Cities &cities) {
+inline double compute_tour_len(const Tour &tour, const Cities &cities) {
     double len = 0.0;
     for (std::size_t i = 0; i < tour.size(); i++) {
-        len += tsp::ga::get_edge_len({tour[i], tour[(i + 1) % tour.size()]}, cities);
+        len += tsp::ga::compute_edge_len({tour[i], tour[(i + 1) % tour.size()]}, cities);
     }
 
     return len;

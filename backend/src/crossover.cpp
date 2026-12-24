@@ -231,7 +231,7 @@ AbCycleWeights build_ab_cycle_weights(const AbCycles &cycles, const std::size_t 
 }
 
 std::vector<std::size_t> improve_e_set(std::size_t anchor_cycle_idx,
-                                       const std::vector<std::size_t> &initial_cycles_idxs,
+                                       const std::vector<std::size_t> &initial_cycles_indices,
                                        const std::vector<int> &shared_cities_total,
                                        const std::vector<std::vector<int>> &shared_cities_between,
                                        const int max_stagnant_iters, const int max_frozen_iters) {
@@ -280,7 +280,7 @@ std::vector<std::size_t> improve_e_set(std::size_t anchor_cycle_idx,
     };
 
     // Build later-improved, initial E-set
-    for (auto i : initial_cycles_idxs) {
+    for (auto i : initial_cycles_indices) {
         add_cycle(i);
     }
 
@@ -387,7 +387,7 @@ ESet select_e_set(const AbCycles &cycles, const AbCycleWeights &weights,
     std::uniform_int_distribution<std::size_t> distrib(0, cycles.size() - 1);
     std::size_t anchor_cycle_idx = distrib(rng);
 
-    std::vector<std::size_t> initial_cycles_idxs = {anchor_cycle_idx};
+    std::vector<std::size_t> initial_cycles_indices = {anchor_cycle_idx};
 
     std::uniform_int_distribution<int> coin_flip(0, 1);
 
@@ -404,12 +404,12 @@ ESet select_e_set(const AbCycles &cycles, const AbCycleWeights &weights,
             cycle_half_edge_counts[anchor_cycle_idx] > cycle_half_edge_counts[i];
 
         if (shares_city_with_anchor && is_smaller_than_anchor && coin_flip(rng) == 0) {
-            initial_cycles_idxs.push_back(i);
+            initial_cycles_indices.push_back(i);
         }
     }
 
     std::vector<std::size_t> best_indices = improve_e_set(
-        anchor_cycle_idx, initial_cycles_idxs, weights.shared_cities_total,
+        anchor_cycle_idx, initial_cycles_indices, weights.shared_cities_total,
         weights.shared_cities_between, MAX_CONSECUTIVE_STAGNANT_ITERS, MAX_FROZEN_ITERS);
 
     return best_indices;
@@ -544,10 +544,10 @@ Edges merge_subtours_to_tour(Subtours subtours, const Cities &cities) {
                     const Edge edge4_b = {edge1.to, edge2.from};
 
                     // Compute edges 3&4's combined distance cost for later comparasion
-                    const double link_cost1 = tsp::ga::get_edge_len(edge3_a, cities) +
-                                              tsp::ga::get_edge_len(edge4_a, cities);
-                    const double link_cost2 = tsp::ga::get_edge_len(edge3_b, cities) +
-                                              tsp::ga::get_edge_len(edge4_b, cities);
+                    const double link_cost1 = tsp::ga::compute_edge_len(edge3_a, cities) +
+                                              tsp::ga::compute_edge_len(edge4_a, cities);
+                    const double link_cost2 = tsp::ga::compute_edge_len(edge3_b, cities) +
+                                              tsp::ga::compute_edge_len(edge4_b, cities);
 
                     // Smallest distance cost of edges 3&4 to be linked to "subtours"
                     double link_cost;
@@ -570,7 +570,7 @@ Edges merge_subtours_to_tour(Subtours subtours, const Cities &cities) {
 
                     // Smallest distance cost of edges 1&2 to be cut from `subtours`
                     const double cut_cost =
-                        tsp::ga::get_edge_len(edge1, cities) + tsp::ga::get_edge_len(edge2, cities);
+                        tsp::ga::compute_edge_len(edge1, cities) + tsp::ga::compute_edge_len(edge2, cities);
 
                     const double cost_change = link_cost - cut_cost;
 

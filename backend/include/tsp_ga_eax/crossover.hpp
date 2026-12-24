@@ -88,7 +88,7 @@ ESet select_e_set(const AbCycles &cycles, const AbCycleWeights &weights,
 // Minimizes number of conflicting cities in the E-set
 // by iteratively adding/removing cycles
 [[nodiscard]] std::vector<std::size_t>
-improve_e_set(std::size_t anchor_cycle_idx, const std::vector<std::size_t> &initial_cycles_idxs,
+improve_e_set(std::size_t anchor_cycle_idx, const std::vector<std::size_t> &initial_cycles_indices,
               const std::vector<int> &shared_cities_total,
               const std::vector<std::vector<int>> &shared_cities_between,
               const int max_stagnant_iters, const int max_frozen_iters);

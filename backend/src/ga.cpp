@@ -121,25 +121,16 @@ void Ga::build_init_pop() {
     }
 }
 
-// Converts tour's distance into a fitness score, the higher the score the better it is
-double Ga::compute_fitness_score(const Tour &tour) const {
-    double dist = tour_len(tour, cities);
-
-    // Fitness score is inversely proportional to distance
-    // Add a small epsilon to avoid division by 0 (0 distance edge case)
-    return 1.0 / (dist + 1e-9);
-}
-
 // Selects the shortest (best) tour from a set of NUM_CANDS candidates
 // using tournament selection
-std::size_t Ga::tournament_select_tour(const int NUM_CANDS) {
+std::size_t Ga::select_tour(const std::size_t NUM_CANDS) {
     assert(!pop.empty());
 
     std::uniform_int_distribution<std::size_t> distrib(0, pop.size() - 1);
     std::size_t best_cand_idx = distrib(rng);
     double best_score = fitness_scores[best_cand_idx];
 
-    for (int i = 0; i < NUM_CANDS - 1; i++) {
+    for (std::size_t i = 0; i < NUM_CANDS - 1; i++) {
         const std::size_t cand_idx = distrib(rng);
         const double cand_score = fitness_scores[cand_idx];
 
@@ -150,7 +141,7 @@ std::size_t Ga::tournament_select_tour(const int NUM_CANDS) {
         }
     }
 
-    return best_cand_idx; // Best candidate from tournament
+    return best_cand_idx;
 }
 
 Ga::Ga(const Cities &cities) : cities(cities), rng(std::random_device{}()) {
@@ -159,13 +150,13 @@ Ga::Ga(const Cities &cities) : cities(cities), rng(std::random_device{}()) {
     fitness_scores.reserve(pop.size());
 
     for (const auto &tour : pop) {
-        fitness_scores.push_back(tour_len(tour, cities));
+        fitness_scores.push_back(compute_tour_len(tour, cities));
     }
 }
 
 void Ga::run_gen() {
-    const std::size_t parent_a_idx = tournament_select_tour();
-    const std::size_t parent_b_idx = tournament_select_tour();
+    const std::size_t parent_a_idx = select_tour();
+    const std::size_t parent_b_idx = select_tour();
 
     const eax::InitCrossoverResult parent_data =
         eax::init_crossover(pop[parent_a_idx], pop[parent_b_idx], cities);
@@ -184,7 +175,7 @@ void Ga::run_gen() {
 
     for (std::size_t i = 0; i < get_config().num_children; i++) {
         Tour child = eax::crossover(cycles, edges_a, cities, weights, half_edge_counts, rng);
-        const double len = tour_len(child, cities);
+        const double len = compute_tour_len(child, cities);
 
         if (len < best_len) {
             best_len = len;

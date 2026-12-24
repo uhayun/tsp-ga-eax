@@ -28,16 +28,13 @@ class Ga {
     std::vector<double> fitness_scores; // Tour lengthes, the shorter - the better
     std::mt19937_64 rng;
 
-    // Builds initial population of POP_SIZE tours,
+    // Builds initial population of `POP_SIZE` tours,
     // each constructed greedily then improved with a search heuristic
     void build_init_pop();
 
-    // Converts tour's distance into a fitness score, the higher the score the better it is
-    double compute_fitness_score(const Tour &tour) const;
-
-    // Selects the shortest (best) tour from a set of NUM_CANDS candidates
+    // Selects the shortest (best) tour from a set of `NUM_CANDS` candidates
     // using tournament selection
-    std::size_t tournament_select_tour(const int NUM_CANDS = 3);
+    std::size_t select_tour(const std::size_t NUM_CANDS = 3);
 };
 
 } // namespace tsp::ga
