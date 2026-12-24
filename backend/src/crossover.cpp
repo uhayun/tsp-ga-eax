@@ -230,11 +230,11 @@ AbCycleWeights build_ab_cycle_weights(const AbCycles &cycles, const std::size_t 
     return weights;
 }
 
-std::vector<int> improve_e_set(std::size_t anchor_cycle_idx,
-                               const std::vector<std::size_t> &initial_cycles_idxs,
-                               const std::vector<int> &shared_cities_total,
-                               const std::vector<std::vector<int>> &shared_cities_between,
-                               const int max_stagnant_iters, const int max_frozen_iters) {
+std::vector<std::size_t> improve_e_set(std::size_t anchor_cycle_idx,
+                                       const std::vector<std::size_t> &initial_cycles_idxs,
+                                       const std::vector<int> &shared_cities_total,
+                                       const std::vector<std::vector<int>> &shared_cities_between,
+                                       const int max_stagnant_iters, const int max_frozen_iters) {
     const std::size_t num_cycles = shared_cities_total.size();
 
     // "Freeze" cycle when flipped for 10 iterations, preventing it from being immediately flipped
@@ -357,10 +357,10 @@ std::vector<int> improve_e_set(std::size_t anchor_cycle_idx,
     }
 
     // Convert used-cycle boolean array to best cycle-index array to return
-    std::vector<int> best_indices;
+    std::vector<std::size_t> best_indices;
     for (std::size_t i = 0; i < num_cycles; i++) {
         if (best_is_used[i]) {
-            best_indices.push_back(static_cast<int>(i));
+            best_indices.push_back(i);
         }
     }
 
@@ -384,7 +384,7 @@ ESet select_e_set(const AbCycles &cycles, const AbCycleWeights &weights,
         return {};
     }
 
-    std::uniform_int_distribution<int> distrib(0, static_cast<int>(cycles.size() - 1));
+    std::uniform_int_distribution<std::size_t> distrib(0, cycles.size() - 1);
     std::size_t anchor_cycle_idx = distrib(rng);
 
     std::vector<std::size_t> initial_cycles_idxs = {anchor_cycle_idx};
@@ -408,7 +408,7 @@ ESet select_e_set(const AbCycles &cycles, const AbCycleWeights &weights,
         }
     }
 
-    std::vector<int> best_indices = improve_e_set(
+    std::vector<std::size_t> best_indices = improve_e_set(
         anchor_cycle_idx, initial_cycles_idxs, weights.shared_cities_total,
         weights.shared_cities_between, MAX_CONSECUTIVE_STAGNANT_ITERS, MAX_FROZEN_ITERS);
 
