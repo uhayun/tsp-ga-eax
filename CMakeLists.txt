@@ -2,6 +2,8 @@ cmake_minimum_required(VERSION 3.24)
 
 project(TSP-EAX-GA VERSION 1.0.0 LANGUAGES C CXX)  # C needed for vendoring whereami++.hpp - which contains C code
 
+set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
+
 include(FetchContent)
 
 FetchContent_Declare(asio
