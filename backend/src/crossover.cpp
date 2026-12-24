@@ -379,7 +379,7 @@ std::vector<std::size_t> get_cycle_half_edge_counts(const AbCycles &cycles) {
 }
 
 ESet select_e_set(const AbCycles &cycles, const AbCycleWeights &weights,
-                  const std::vector<int> &cycle_half_edge_counts, std::mt19937_64 &rng) {
+                  const std::vector<std::size_t> &cycle_half_edge_counts, std::mt19937_64 &rng) {
     if (cycles.empty()) {
         return {};
     }
@@ -679,14 +679,14 @@ InitCrossoverResult init_crossover(const Tour &parent_a, const Tour &parent_b,
     AbCycles cycles = build_ab_cycles(graph, tagged_edges);
 
     AbCycleWeights weights = build_ab_cycle_weights(cycles, cities.size());
-    std::vector<int> cycle_half_edge_counts = get_cycle_half_edge_counts(cycles);
+    std::vector<std::size_t> cycle_half_edge_counts = get_cycle_half_edge_counts(cycles);
 
     return {std::move(edges_a), std::move(cycles), std::move(weights),
             std::move(cycle_half_edge_counts)};
 }
 
 Tour crossover(const AbCycles &cycles, const Edges &edges_a, const Cities &cities,
-               const AbCycleWeights &weights, const std::vector<int> &cycle_half_edge_counts,
+               const AbCycleWeights &weights, const std::vector<std::size_t> &cycle_half_edge_counts,
                std::mt19937_64 &rng) {
 
     // Step 3: select a subset (E-set) of AB-cycles to form the E-set for the crossover operation

@@ -83,7 +83,7 @@ std::vector<std::size_t> get_cycle_half_edge_counts(const AbCycles &cycles);
 
 // Selects a subset (E-set) of AB-cycles to form the E-set for the crossover operation
 ESet select_e_set(const AbCycles &cycles, const AbCycleWeights &weights,
-                  const std::vector<int> &cycle_half_edge_counts, std::mt19937_64 &rng);
+                  const std::vector<std::size_t> &cycle_half_edge_counts, std::mt19937_64 &rng);
 
 // Minimizes number of conflicting cities in the E-set
 // by iteratively adding/removing cycles
@@ -153,6 +153,6 @@ struct InitCrossoverResult {
 // and returns the resulting offspring (child)
 [[nodiscard]] Tour crossover(const AbCycles &cycles, const Edges &edges_a, const Cities &cities,
                              const AbCycleWeights &weights,
-                             const std::vector<int> &cycle_half_edge_counts, std::mt19937_64 &rng);
+                             const std::vector<std::size_t> &cycle_half_edge_counts, std::mt19937_64 &rng);
 
 } // namespace tsp::ga::eax
