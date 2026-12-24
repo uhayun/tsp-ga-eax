@@ -6,4 +6,6 @@
 struct Edge {
     std::size_t from;
     std::size_t to;
+
+    bool operator==(const Edge &) const = default;
 };

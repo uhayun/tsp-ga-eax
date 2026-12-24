@@ -23,8 +23,13 @@ namespace tsp::ga::eax::detail {
 constexpr int MAX_CONSECUTIVE_STAGNANT_ITERS = 20;
 constexpr int MAX_FROZEN_ITERS = 10;
 
-std::size_t EdgeHash::operator()(const EdgeKey &key) const noexcept {
-    return boost::hash<EdgeKey>{}(key);
+std::size_t EdgeHash::operator()(const Edge &edge) const noexcept {
+    std::size_t seed = 0;
+
+    boost::hash_combine(seed, edge.from);
+    boost::hash_combine(seed, edge.to);
+
+    return seed;
 }
 
 Edges get_edges(const Tour &tour) {
@@ -41,7 +46,7 @@ Edges get_edges(const Tour &tour) {
     return edges;
 }
 
-EdgeKey normalize_edge(const Edge &edge) {
+Edge normalize_edge(const Edge &edge) {
     return {std::min(edge.from, edge.to), std::max(edge.from, edge.to)};
 }
 
@@ -440,8 +445,8 @@ Subtours decompose_edges_into_subtours(const EdgeSet &initial_offspring_edges,
     // Build an adjencency graph to find out which are which neighbors
     // to walk down `initial_offspring_edges`
     for (const auto &edge : initial_offspring_edges) {
-        adj[edge.first].push_back(edge.second);
-        adj[edge.second].push_back(edge.first);
+        adj[edge.from].push_back(edge.to);
+        adj[edge.to].push_back(edge.from);
     }
 
     // Keep track of visited cities

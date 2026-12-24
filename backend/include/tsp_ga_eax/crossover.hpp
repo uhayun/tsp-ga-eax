@@ -32,25 +32,23 @@ struct AbCycleWeights {
     std::vector<std::vector<int>> shared_cities_between;
 };
 
-// Hash function for using a tagged-edge-key in an `unordered_set`
+// Hash function for using a `TaggedEdge` in an `std::unordered_set`
 struct TaggedEdgeHash {
     std::size_t operator()(const TaggedEdge &te) const noexcept;
 };
 
-// Equality function for using a `TaggedEdge` in an `unordered_set`
+// Equality function for using a tagged edge in an `std::unordered_set`
 struct TaggedEdgeEqual {
     bool operator()(const TaggedEdge &lhs, const TaggedEdge &rhs) const noexcept;
 };
 
-using EdgeKey = std::pair<std::size_t, std::size_t>;
-
-// Hash function for using an edge-key in an `unordered_set`
+// Hash function for using an edge in an `std::unordered_set`
 struct EdgeHash {
-    std::size_t operator()(const EdgeKey &key) const noexcept;
+    std::size_t operator()(const Edge &edge) const noexcept;
 };
 
 // A set of edges, edges order doesn't matter, O(1) average insert/erase/lookup
-using EdgeSet = std::unordered_set<EdgeKey, EdgeHash>;
+using EdgeSet = std::unordered_set<Edge, EdgeHash>;
 
 // Same as `EdgeSet`, but carries origin parent tag (A/B)
 using TaggedEdgeSet = std::unordered_set<TaggedEdge, TaggedEdgeHash, TaggedEdgeEqual>;
@@ -97,7 +95,7 @@ improve_e_set(std::size_t anchor_cycle_idx, const std::vector<std::size_t> &init
 
 // Returns the canonical representation of an edge,
 // so that {f, t} and {t, f} are considered the same edge
-[[nodiscard]] EdgeKey normalize_edge(const Edge &edge);
+[[nodiscard]] Edge normalize_edge(const Edge &edge);
 
 // Checks whether an edge exists in an edge-set
 bool contains_edge(const EdgeSet &edge_set, const Edge &edge);
