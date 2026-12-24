@@ -367,8 +367,8 @@ std::vector<std::size_t> improve_e_set(std::size_t anchor_cycle_idx,
     return best_indices;
 }
 
-std::vector<int> get_cycle_half_edge_counts(const AbCycles &cycles) {
-    std::vector<int> cycle_half_edge_counts;
+std::vector<std::size_t> get_cycle_half_edge_counts(const AbCycles &cycles) {
+    std::vector<std::size_t> cycle_half_edge_counts;
     cycle_half_edge_counts.reserve(cycles.size());
 
     for (const auto &cycle : cycles) {

@@ -79,7 +79,7 @@ AbCycles build_ab_cycles(const AbGraph &graph, const TaggedEdges &edges);
 AbCycleWeights build_ab_cycle_weights(const AbCycles &cycles, const std::size_t num_cities);
 
 // Gets half the number of edges for each cycle
-std::vector<int> get_cycle_half_edge_counts(const AbCycles &cycles);
+std::vector<std::size_t> get_cycle_half_edge_counts(const AbCycles &cycles);
 
 // Selects a subset (E-set) of AB-cycles to form the E-set for the crossover operation
 ESet select_e_set(const AbCycles &cycles, const AbCycleWeights &weights,
@@ -142,7 +142,7 @@ struct InitCrossoverResult {
     Edges edges;
     AbCycles ab_cycles;
     AbCycleWeights ab_cycle_weights;
-    std::vector<int> edge_indices;
+    std::vector<std::size_t> cycle_half_edge_counts;
 };
 
 // Initializes the crossover process by building the necessary data structures once

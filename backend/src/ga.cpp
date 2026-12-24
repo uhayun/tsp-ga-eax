@@ -173,7 +173,7 @@ void Ga::run_gen() {
     const eax::Edges &edges_a = parent_data.edges;
     const eax::AbCycles &cycles = parent_data.ab_cycles;
     const eax::AbCycleWeights &weights = parent_data.ab_cycle_weights;
-    const std::vector<int> &half_edge_counts = parent_data.edge_indices;
+    const std::vector<std::size_t> &half_edge_counts = parent_data.cycle_half_edge_counts;
 
     if (cycles.empty()) {
         return;
