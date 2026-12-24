@@ -113,10 +113,6 @@ std::size_t get_other_endpoint(const TaggedEdge &te, std::size_t curr_city);
 // each edge being tracked once rather than once per each endpoint
 TaggedEdgeSet build_unused_edges_set(const TaggedEdges &edges);
 
-// Selects a subset (E-set) of AB-cycles randomly
-ESet select_e_set_rand(const AbCycles &cycles, std::mt19937_64 &rng,
-                       const double INCLUSION_PROB = 0.5);
-
 // Returns an intermediate, invalid solution represented as an edge-set
 // by removing A-edges that are in the E-set,
 // and adding B-edges that are in the E-set for each cycle
