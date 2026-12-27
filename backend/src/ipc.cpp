@@ -63,6 +63,10 @@ void IpcServer::init() {
 }
 
 void IpcServer::connect() {
+    if (!acceptor_) {
+        throw std::logic_error(R"("IpcServer::init" must be called before "connect")");
+    }
+
     bool is_connected = false;
     std::error_code accept_ec;
 

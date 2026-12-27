@@ -9,22 +9,27 @@
 #include <format>
 #include <fstream>
 #include <string>
+#include <string_view>
 #include <system_error>
 #include <utility>
-
-namespace {
-
-constexpr int MAX_ARGS = 5;
-constexpr char PATH[] = "config.toml";
-constexpr std::uintmax_t MAX_CONFIG_FILE_SIZE_BYTES = 16 * 1024;
-
-} // namespace
 
 namespace tsp {
 
 namespace {
 
+constexpr int MAX_ARGS = 5;
+constexpr std::string_view PATH = "config.toml";
+constexpr std::uintmax_t MAX_CONFIG_FILE_SIZE_BYTES = std::uintmax_t{16} * 1024;
+
 Config g_config;
+
+constexpr std::size_t MIN_CITIES = 3;
+constexpr std::size_t MAX_CITIES = 400;
+constexpr std::size_t MIN_POP_SIZE = 2;
+constexpr std::size_t MAX_POP_SIZE = 100;
+constexpr std::size_t MAX_CHILDREN = 20;
+constexpr std::size_t MAX_GENS = 2000;
+constexpr std::size_t MAX_NON_IMPROVING_GENS = 100;
 
 } // namespace
 
@@ -50,13 +55,13 @@ std::expected<void, std::string> ConfigLoader::load_toml(Config &config) const {
     std::string buffer;
 
     std::error_code ec;
-    const bool does_exist = std::filesystem::exists(PATH, ec);
+    const bool exists = std::filesystem::exists(PATH, ec);
 
     if (ec) {
         return std::unexpected(std::format("Failed to check config file: {}", ec.message()));
     }
 
-    if (!does_exist) {
+    if (!exists) {
         const glz::error_ctx err = glz::write_file_toml(config, PATH, buffer);
 
         if (err) {
@@ -66,7 +71,7 @@ std::expected<void, std::string> ConfigLoader::load_toml(Config &config) const {
         return {};
     }
 
-    std::ifstream file(PATH, std::ios::binary);
+    std::ifstream file(std::filesystem::path(PATH), std::ios::binary);
 
     if (!file) {
         return std::unexpected("Failed to open configuration file.");
@@ -82,7 +87,7 @@ std::expected<void, std::string> ConfigLoader::load_toml(Config &config) const {
         return std::unexpected("Failed to read configuration file.");
     }
 
-    if (bytes_read > MAX_CONFIG_FILE_SIZE_BYTES) {
+    if (std::cmp_greater(bytes_read, MAX_CONFIG_FILE_SIZE_BYTES)) {
         return std::unexpected("Configuration file is too large, you mighty hacker!");
     }
 
@@ -121,24 +126,23 @@ std::expected<void, std::string> ConfigLoader::parse_args(Config &config, int ar
 }
 
 std::expected<void, std::string> ConfigLoader::validate(const Config &config) const {
-    if (config.num_cities < 3 || config.num_cities > 400) {
+    if (config.num_cities < MIN_CITIES || config.num_cities > MAX_CITIES) {
         return std::unexpected("num_cities must be 3-400");
     }
 
-    if (config.pop_size < 2 || config.pop_size > 100) {
+    if (config.pop_size < MIN_POP_SIZE || config.pop_size > MAX_POP_SIZE) {
         return std::unexpected("pop_size must be 2-100");
     }
 
-    if (config.num_children < 1 || config.num_children > 20) {
+    if (config.num_children < 1 || config.num_children > MAX_CHILDREN) {
         return std::unexpected("num_children must be 1-20");
     }
 
-    if (config.max_gens_count < 1 || config.max_gens_count > 2000) {
+    if (config.max_gens_count < 1 || config.max_gens_count > MAX_GENS) {
         return std::unexpected("max_gens_count must be 1-2000");
     }
 
-    if (config.max_consecutive_non_improving_gens < 1 ||
-        config.max_consecutive_non_improving_gens > 100) {
+    if (config.max_consecutive_non_improving_gens > MAX_NON_IMPROVING_GENS) {
         return std::unexpected("max_non_improving_gens must be 1-100");
     }
 
@@ -147,6 +151,6 @@ std::expected<void, std::string> ConfigLoader::validate(const Config &config) co
 
 const Config &get_config() { return g_config; }
 
-void set_config(Config cfg) { g_config = std::move(cfg); }
+void set_config(Config config) { g_config = config; }
 
 } // namespace tsp

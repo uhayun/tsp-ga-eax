@@ -11,6 +11,7 @@
 #include <print>
 #include <random>
 #include <ranges>
+#include <span>
 #include <stdexcept>
 #include <utility>
 #include <vector>
@@ -94,7 +95,8 @@ void improve_tour(Tour &tour, const Cities &cities) {
                                           length::compute_dist(cities[edge1_b], cities[edge2_b]);
 
                 if (after_dist < before_dist) {
-                    std::ranges::reverse(tour.begin() + i + 1, tour.begin() + j + 1);
+                    std::ranges::reverse(std::span{tour}.subspan(i + 1, j - i));
+
                     improved = true;
                 }
             }
@@ -117,15 +119,15 @@ void Ga::build_init_pop() {
     }
 }
 
-// Tournament-selects the shortest (best) tour from a set of `NUM_CANDS` candidates
-std::size_t Ga::select_tour(const std::size_t NUM_CANDS) {
+// Tournament-selects the shortest (best) tour from a set of `num_cands` candidates
+std::size_t Ga::select_tour(const std::size_t num_cands) {
     assert(!pop.empty());
 
     std::uniform_int_distribution<std::size_t> distrib(0, pop.size() - 1);
     std::size_t best_cand_idx = distrib(rng);
     double best_score = fitness_scores[best_cand_idx];
 
-    for (std::size_t i = 0; i < NUM_CANDS - 1; i++) {
+    for (std::size_t i = 0; i < num_cands - 1; i++) {
         const std::size_t cand_idx = distrib(rng);
         const double cand_score = fitness_scores[cand_idx];
 
@@ -186,7 +188,7 @@ void Ga::run_gen() {
     pop[parent_a_idx] = std::move(best_child);
 }
 
-const Tour &Ga::shortest_tour() const {
+const Tour &Ga::get_shortest_tour() const {
     return pop[std::ranges::distance(fitness_scores.begin(),
                                      std::ranges::min_element(fitness_scores))];
 }
@@ -203,7 +205,7 @@ void Ga::run(const std::function<void(const Tour &)> &on_gen) {
         run_gen();
         gen_count++;
 
-        const Tour &tour = shortest_tour();
+        const Tour &tour = get_shortest_tour();
         const double tour_len = length::compute_tour_len(tour, cities);
 
         if (tour_len < shortest_tour_len) {

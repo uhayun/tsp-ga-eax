@@ -11,13 +11,13 @@
 #include <stdexcept>
 #include <string>
 
-#if defined(_WIN32)
+#ifdef _WIN32
 #include <windows.h>
 #else
 #include <unistd.h>
 #endif
 
-#if defined(__APPLE__)
+#ifdef __APPLE__
 // Required to recall TARGET_OS_OSX (is macOS)
 #include <TargetConditionals.h>
 #endif
@@ -25,13 +25,13 @@
 namespace tsp::frontend {
 
 void launch(const unsigned short PORT_NUM) {
-    using path = std::filesystem::path;
+    using std::filesystem::path;
 
     path love2d_path;
     path bin_dir = path(whereami::executable_path()).parent_path(); // Program folder
     path lua_dir = bin_dir / "src/frontend";                        // Lua folder
 
-    auto love2d_path_exists = [&]() {
+    auto love2d_path_exists = [&] {
         if (!std::filesystem::exists(love2d_path)) {
             throw std::runtime_error(std::format("Failed to launch LÖVE2D frontend: {} not found",
                                                  love2d_path.string()));
@@ -39,7 +39,7 @@ void launch(const unsigned short PORT_NUM) {
     };
 
 // Launch LÖVE2D for Windows using Win32 API
-#if defined(_WIN32)
+#ifdef _WIN32
     love2d_path = bin_dir / "love.exe";
     love2d_path_exists();
 
@@ -48,8 +48,9 @@ void launch(const unsigned short PORT_NUM) {
 
     // `CreateProcessW()1`'s configuration
     STARTUPINFOW si = {
-        sizeof(si)};        // Default configuration for window - LÖVE2D configures its own window
-    PROCESS_INFORMATION pi; // Empty container to receive LÖVE2D process info from Windows
+        .cb = sizeof(si), // Default configuration for window - LÖVE2D configures its own window
+    };
+    PROCESS_INFORMATION pi;      // Empty container to receive LÖVE2D process info from Windows
     ZeroMemory(&pi, sizeof(pi)); // Remove garbage data from RAM to prevent bugs & crashes
 
     if (!CreateProcessW(nullptr,    // Omitted app name

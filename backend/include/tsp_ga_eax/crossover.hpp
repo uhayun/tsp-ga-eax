@@ -15,7 +15,7 @@
 namespace tsp::ga::eax::detail {
 
 // Labels whether edge is from parent A/B
-enum class Parent { A, B };
+enum class Parent : std::uint8_t { A, B };
 
 // Labels an ordinary edge with its originating parent
 struct TaggedEdge {
@@ -76,7 +76,7 @@ AbGraph build_ab_graph(const TaggedEdges &edges, std::size_t num_cities);
 AbCycles build_ab_cycles(const AbGraph &graph, const TaggedEdges &edges);
 
 // Builds measurements (weights) for each cycle based on their relationships
-AbCycleWeights build_ab_cycle_weights(const AbCycles &cycles, const std::size_t num_cities);
+AbCycleWeights build_ab_cycle_weights(const AbCycles &cycles, std::size_t num_cities);
 
 // Gets half the number of edges for each cycle
 std::vector<std::size_t> get_cycle_half_edge_counts(const AbCycles &cycles);
@@ -91,7 +91,7 @@ ESet select_e_set(const AbCycles &cycles, const AbCycleWeights &weights,
 improve_e_set(std::size_t anchor_cycle_idx, const std::vector<std::size_t> &initial_cycles_indices,
               const std::vector<int> &shared_cities_total,
               const std::vector<std::vector<int>> &shared_cities_between,
-              const int max_consecutive_non_improving_iters, const int max_frozen_iters);
+            int max_consecutive_non_improving_iters, int max_frozen_iters);
 
 // Returns the canonical representation of an edge,
 // so that {f, t} and {t, f} are considered the same edge

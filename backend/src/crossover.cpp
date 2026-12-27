@@ -40,14 +40,14 @@ Edges get_edges(const Tour &tour) {
     for (std::size_t from_idx = 0, n = tour.size(); from_idx < n; from_idx++) {
         std::size_t to_idx = (from_idx + 1) % n;
 
-        edges.push_back({tour[from_idx], tour[to_idx]});
+        edges.push_back({.from = tour[from_idx], .to = tour[to_idx]});
     }
 
     return edges;
 }
 
 Edge normalize_edge(const Edge &edge) {
-    return {std::min(edge.from, edge.to), std::max(edge.from, edge.to)};
+    return {.from = std::min(edge.from, edge.to), .to = std::max(edge.from, edge.to)};
 }
 
 std::size_t TaggedEdgeHash::operator()(const TaggedEdge &te) const noexcept {
@@ -95,11 +95,11 @@ TaggedEdges tag_edges_with_parent(const Edges &edges_a, const Edges &edges_b) {
     edges.reserve(edges_a.size() + edges_b.size());
 
     for (const auto &edge : edges_a) {
-        edges.push_back({edge, Parent::A});
+        edges.push_back({.edge = edge, .parent = Parent::A});
     }
 
     for (const auto &edge : edges_b) {
-        edges.push_back({edge, Parent::B});
+        edges.push_back({.edge = edge, .parent = Parent::B});
     }
 
     return edges;
@@ -315,7 +315,7 @@ std::vector<std::size_t> improve_e_set(std::size_t anchor_cycle_idx,
 
             // How much the conflicting city count would change if cycle flipped
             // (added if currently unselected, removed if currently selected)
-            int delta;
+            int delta = 0;
 
             if (!is_used[i] && shared_cities_with_selected[i] > 0) {
                 delta = shared_cities_total[i] - 2 * shared_cities_with_selected[i];
@@ -475,7 +475,7 @@ Subtours decompose_edges_into_subtours(const EdgeSet &initial_offspring_edges,
 
         // Retrieve newly found subtour
         while (start_city != curr_city) {
-            subtour.push_back({prev_city, curr_city});
+            subtour.push_back({.from = prev_city, .to = curr_city});
 
             is_visited[curr_city] = true;
 
@@ -486,7 +486,7 @@ Subtours decompose_edges_into_subtours(const EdgeSet &initial_offspring_edges,
             curr_city = next_city;
         }
 
-        subtour.push_back({prev_city, curr_city});
+        subtour.push_back({.from = prev_city, .to = curr_city});
         subtours.push_back(subtour);
     }
 
@@ -515,7 +515,10 @@ Edges merge_subtours_to_tour(Subtours subtours, const Cities &cities) {
 
         // The 4 edges which achieve the smallest (best) distance cost-change,
         // edges 1&2 to remove from "subtours", edge3/edge4 to add to the subtours
-        Edge best_edge1 = {}, best_edge2 = {}, best_edge3 = {}, best_edge4 = {};
+        Edge best_edge1 = {};
+        Edge best_edge2 = {};
+        Edge best_edge3 = {};
+        Edge best_edge4 = {};
 
         // Index of the subtour containing the winning edge2,
         // subtours[best_cand_idx] to be merged with subtours[shortest_subtour_idx]
@@ -535,12 +538,11 @@ Edges merge_subtours_to_tour(Subtours subtours, const Cities &cities) {
 
                     // 3rd, 4th edges (e'', e''') - constructed from: length-wise cheapest edges 1&2
                     // merge
+                    const Edge edge3_a = {.from = edge1.from, .to = edge2.from};
+                    const Edge edge4_a = {.from = edge1.to, .to = edge2.to};
 
-                    const Edge edge3_a = {edge1.from, edge2.from};
-                    const Edge edge4_a = {edge1.to, edge2.to};
-
-                    const Edge edge3_b = {edge1.from, edge2.to};
-                    const Edge edge4_b = {edge1.to, edge2.from};
+                    const Edge edge3_b = {.from = edge1.from, .to = edge2.to};
+                    const Edge edge4_b = {.from = edge1.to, .to = edge2.from};
 
                     // Compute edges 3&4's combined distance cost for later comparasion
                     const double link_cost1 = tsp::ga::length::compute_edge_len(edge3_a, cities) +
@@ -549,9 +551,10 @@ Edges merge_subtours_to_tour(Subtours subtours, const Cities &cities) {
                                               tsp::ga::length::compute_edge_len(edge4_b, cities);
 
                     // Smallest distance cost of edges 3&4 to be linked to "subtours"
-                    double link_cost;
+                    double link_cost = 0.0;
 
-                    Edge edge3, edge4;
+                    Edge edge3{};
+                    Edge edge4{};
 
                     // Choose edges 3&4 with length-wise cheapest cost,
                     // and keep their combined distance cost
@@ -680,8 +683,12 @@ InitCrossoverResult init_crossover(const Tour &parent_a, const Tour &parent_b,
     AbCycleWeights weights = build_ab_cycle_weights(cycles, cities.size());
     std::vector<std::size_t> cycle_half_edge_counts = get_cycle_half_edge_counts(cycles);
 
-    return {std::move(edges_a), std::move(cycles), std::move(weights),
-            std::move(cycle_half_edge_counts)};
+    return {
+        .edges = std::move(edges_a),
+        .ab_cycles = std::move(cycles),
+        .ab_cycle_weights = std::move(weights),
+        .cycle_half_edge_counts = std::move(cycle_half_edge_counts),
+    };
 }
 
 Tour crossover(const AbCycles &cycles, const Edges &edges_a, const Cities &cities,

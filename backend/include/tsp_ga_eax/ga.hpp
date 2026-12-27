@@ -28,7 +28,7 @@ class Ga {
     void run(const std::function<void(const Tour &)> &on_gen);
 
     // Returns the shortest tour in the population
-    const Tour &shortest_tour() const;
+    [[nodiscard]] const Tour &get_shortest_tour() const;
 
   private:
     const Cities &cities;
@@ -43,7 +43,7 @@ class Ga {
 
     // Selects the shortest tour from a set of `NUM_CANDS` candidates
     // using tournament selection
-    std::size_t select_tour(const std::size_t NUM_CANDS = 3);
+    std::size_t select_tour(std::size_t num_cands = 3);
 };
 
 } // namespace tsp::ga

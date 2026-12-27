@@ -8,12 +8,22 @@
 
 namespace tsp {
 
+namespace {
+
+constexpr std::size_t DEFAULT_NUM_CITIES = 300;
+constexpr std::size_t DEFAULT_POP_SIZE = 50;
+constexpr std::size_t DEFAULT_NUM_CHILDREN = 10;
+constexpr std::size_t DEFAULT_MAX_GENS_COUNT = 1000;
+constexpr std::size_t DEFAULT_MAX_NON_IMPROVING_GENS = 40;
+
+} // namespace
+
 struct Config {
-    std::size_t num_cities = 300;
-    std::size_t pop_size = 50;
-    std::size_t num_children = 10; // Several children a parent-pair, keeping the shortest (best)
-    std::size_t max_gens_count = 1000;
-    std::size_t max_consecutive_non_improving_gens = 40;
+    std::size_t num_cities = DEFAULT_NUM_CITIES;
+    std::size_t pop_size = DEFAULT_POP_SIZE;
+    std::size_t num_children = DEFAULT_NUM_CHILDREN; // Several children a parent-pair, keeping the shortest (best)
+    std::size_t max_gens_count = DEFAULT_MAX_GENS_COUNT;
+    std::size_t max_consecutive_non_improving_gens = DEFAULT_MAX_NON_IMPROVING_GENS;
 };
 
 // Loads TOML configuration, applies CLI overrides, and validates the result
@@ -31,7 +41,7 @@ class ConfigLoader {
     std::expected<void, std::string> parse_args(Config &config, int argc, char *argv[]) const;
 
     // Validates configuration values against their allowed ranges
-    std::expected<void, std::string> validate(const Config &config) const;
+    [[nodiscard]] std::expected<void, std::string> validate(const Config &config) const;
 };
 
 // Read-only access to the active configuration

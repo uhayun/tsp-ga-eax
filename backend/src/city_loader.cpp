@@ -7,8 +7,8 @@
 #include <nlohmann/json.hpp>
 
 #include <cstddef>
-#include <memory>
 #include <format>
+#include <memory>
 #include <stdexcept>
 #include <string>
 
@@ -18,17 +18,20 @@ namespace {
 
 using Json = nlohmann::json;
 
+constexpr long HTTP_OK = 200;
+
 // libcurl callback to append HTTP received response buffers data to a string
-static std::size_t curl_write_cb(void *contents, std::size_t size, std::size_t count,
-                                 void *output_buffer) {
-    ((std::string *)output_buffer)->append((char *)contents, size * count);
+std::size_t curl_write_cb(void *contents, std::size_t size, std::size_t count,
+                          void *output_buffer) {
+    static_cast<std::string *>(output_buffer)->append(static_cast<char *>(contents), size * count);
     return size * count;
 }
 
 } // namespace
 
 Cities load() {
-    const std::unique_ptr<CURL, decltype(&curl_easy_cleanup)> curl(curl_easy_init(), &curl_easy_cleanup);
+    const std::unique_ptr<CURL, decltype(&curl_easy_cleanup)> curl(curl_easy_init(),
+                                                                   &curl_easy_cleanup);
 
     if (!curl) {
         throw std::runtime_error("Failed to initialize CURL\n");
@@ -36,15 +39,15 @@ Cities load() {
 
     std::string response;
 
-    const std::string GEONAMES_USERNAME =
+    const std::string geonames_username =
         dotenv::get<std::string>("GEONAMES_USERNAME").value_or("");
-    if (GEONAMES_USERNAME.empty()) {
+    if (geonames_username.empty()) {
         throw std::runtime_error("GEONAMES_USERNAME environment variable is not set\n");
     }
 
     const std::string url = std::format("https://secure.geonames.org/searchJSON"
                                         "?country=US&featureClass=P&maxRows={}&username={}",
-                                        get_config().num_cities, GEONAMES_USERNAME);
+                                        get_config().num_cities, geonames_username);
 
     curl_easy_setopt(curl.get(), CURLOPT_URL, url.c_str());
     curl_easy_setopt(curl.get(), CURLOPT_WRITEFUNCTION, curl_write_cb);
@@ -64,7 +67,7 @@ Cities load() {
 
     long http_status = 0;
     curl_easy_getinfo(curl.get(), CURLINFO_RESPONSE_CODE, &http_status);
-    if (http_status != 200) {
+    if (http_status != HTTP_OK) {
         throw std::runtime_error(
             std::format("HTTP request failed with status code: {}\n", http_status));
     }
@@ -83,8 +86,10 @@ Cities load() {
         }
 
         for (const auto &city : data["geonames"]) {
-            loaded_cities.push_back({std::stod(city["lat"].get<std::string>()),
-                                     std::stod(city["lng"].get<std::string>())});
+            loaded_cities.push_back({
+                .lat = std::stod(city["lat"].get<std::string>()),
+                .lng = std::stod(city["lng"].get<std::string>()),
+            });
         }
     } catch (const Json::parse_error &e) {
         throw std::runtime_error(std::format("Failed to parse JSON response: {}\n", e.what()));

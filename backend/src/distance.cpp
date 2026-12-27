@@ -42,7 +42,7 @@ double compute_edge_len(const Edge &edge, const Cities &cities) {
 double compute_tour_len(const Tour &tour, const Cities &cities) {
     double len = 0.0;
     for (std::size_t i = 0; i < tour.size(); i++) {
-        len += compute_edge_len({tour[i], tour[(i + 1) % tour.size()]}, cities);
+        len += compute_edge_len({.from = tour[i], .to = tour[(i + 1) % tour.size()]}, cities);
     }
 
     return len;
