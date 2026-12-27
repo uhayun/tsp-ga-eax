@@ -32,7 +32,6 @@ std::size_t curl_write_cb(void *contents, std::size_t size, std::size_t count,
 Cities load() {
     const std::unique_ptr<CURL, decltype(&curl_easy_cleanup)> curl(curl_easy_init(),
                                                                    &curl_easy_cleanup);
-
     if (!curl) {
         throw std::runtime_error("Failed to initialize CURL\n");
     }
@@ -80,15 +79,15 @@ Cities load() {
 
     try {
         auto data = Json::parse(response);
-        if (!data.contains("geonames") || !data["geonames"].is_array()) {
+        if (!data.contains("geonames") || !data.at("geonames").is_array()) {
             throw std::runtime_error(R"(Invalid response format:
             "GeoNames" key not found or is not an array\n)");
         }
 
-        for (const auto &city : data["geonames"]) {
+        for (const auto &city : data.at("geonames")) {
             loaded_cities.push_back({
-                .lat = std::stod(city["lat"].get<std::string>()),
-                .lng = std::stod(city["lng"].get<std::string>()),
+                .lat = std::stod(city.at("lat").get<std::string>()),
+                .lng = std::stod(city.at("lng").get<std::string>()),
             });
         }
     } catch (const Json::parse_error &e) {

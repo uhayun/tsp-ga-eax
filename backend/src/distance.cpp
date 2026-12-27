@@ -1,9 +1,10 @@
 #include "tsp_ga_eax/distance.hpp"
 #include "tsp_ga_eax/city.hpp"
 #include "tsp_ga_eax/edge.hpp"
-#include <tsp_ga_eax/tour.hpp>
+#include "tsp_ga_eax/tour.hpp"
 
 #include <cmath>
+#include <cstddef>
 #include <numbers>
 
 namespace tsp::ga::length {
