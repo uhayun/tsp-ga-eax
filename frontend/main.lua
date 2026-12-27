@@ -80,7 +80,9 @@ function love.draw()
 end
 
 function love.resize()
-    SCALE, OFFSET_X, OFFSET_Y = map.get_map_placement(MAP_IMG)
+    if MAP_IMG then
+        SCALE, OFFSET_X, OFFSET_Y = map.get_map_placement(MAP_IMG)
+    end
 end
 
 function love.quit()
