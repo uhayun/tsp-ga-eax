@@ -58,7 +58,7 @@ using TaggedEdges = std::vector<TaggedEdge>;
 using AbGraph = std::vector<std::vector<TaggedEdge>>;
 using AbCycle = std::vector<TaggedEdge>;
 using AbCycles = std::vector<AbCycle>; // Full set of AB-cycles from the AB-graph
-using ESet = std::vector<std::size_t>;     // Selected subset forming the E-set
+using ESet = std::vector<std::size_t>; // Selected subset forming the E-set
 using Subtours = std::vector<Edges>;
 
 // Extracts all edges from a tour
@@ -91,7 +91,7 @@ ESet select_e_set(const AbCycles &cycles, const AbCycleWeights &weights,
 improve_e_set(std::size_t anchor_cycle_idx, const std::vector<std::size_t> &initial_cycles_indices,
               const std::vector<int> &shared_cities_total,
               const std::vector<std::vector<int>> &shared_cities_between,
-              const int max_stagnant_iters, const int max_frozen_iters);
+              const int max_consecutive_non_improving_iters, const int max_frozen_iters);
 
 // Returns the canonical representation of an edge,
 // so that {f, t} and {t, f} are considered the same edge
@@ -153,6 +153,7 @@ struct InitCrossoverResult {
 // and returns the resulting offspring (child)
 [[nodiscard]] Tour crossover(const AbCycles &cycles, const Edges &edges_a, const Cities &cities,
                              const AbCycleWeights &weights,
-                             const std::vector<std::size_t> &cycle_half_edge_counts, std::mt19937_64 &rng);
+                             const std::vector<std::size_t> &cycle_half_edge_counts,
+                             std::mt19937_64 &rng);
 
 } // namespace tsp::ga::eax

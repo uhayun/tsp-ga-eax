@@ -109,7 +109,7 @@ std::expected<void, std::string> ConfigLoader::parse_args(Config &config, int ar
     app.add_option("pop_size", config.pop_size);
     app.add_option("num_children", config.num_children);
     app.add_option("max_gens_count", config.max_gens_count);
-    app.add_option("max_stagnant_gens", config.max_stagnant_gens);
+    app.add_option("max_consecutive_non_improving_gens", config.max_consecutive_non_improving_gens);
 
     try {
         app.parse(argc, argv);
@@ -137,8 +137,9 @@ std::expected<void, std::string> ConfigLoader::validate(const Config &config) co
         return std::unexpected("max_gens_count must be 1-2000");
     }
 
-    if (config.max_stagnant_gens < 1 || config.max_stagnant_gens > 100) {
-        return std::unexpected("max_stagnant_gens must be 1-100");
+    if (config.max_consecutive_non_improving_gens < 1 ||
+        config.max_consecutive_non_improving_gens > 100) {
+        return std::unexpected("max_non_improving_gens must be 1-100");
     }
 
     return {};

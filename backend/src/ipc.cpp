@@ -50,27 +50,16 @@ IpcServer::IpcServer() : socket_(io_) {}
 
 void IpcServer::init() {
     try {
-        try {
-            // Port 0: the OS assigns a free private port
-            acceptor_.emplace(io_, tcp::endpoint(asio::ip::address_v4::loopback(), 0));
-        } catch (const asio::system_error &) {
-            acceptor_.emplace(io_,
-                              tcp::endpoint(asio::ip::address_v4::loopback(), FALLBACK_PORT_NUM));
-        }
-
-        // Actual port number in use: dynamic, private from the OS (or the fallback)
-        const unsigned short port_num = acceptor_->local_endpoint().port();
-
-        std::println("IPC server connection listening on port: {}", port_num);
-
-        frontend::launch(port_num);
-    } catch (const asio::system_error &e) {
-        std::println(std::cerr, "Network initialization failed: {}", e.what());
-        throw;
-    } catch (const std::exception &e) {
-        std::println(std::cerr, "Failed to launch LÖVE2D frontend: {}", e.what());
-        throw;
+        acceptor_.emplace(io_, tcp::endpoint(asio::ip::address_v4::loopback(), 0));
+    } catch (const asio::system_error &) {
+        acceptor_.emplace(io_, tcp::endpoint(asio::ip::address_v4::loopback(), FALLBACK_PORT_NUM));
     }
+
+    const unsigned short port_num = acceptor_->local_endpoint().port();
+
+    std::println("IPC server connection listening on port: {}", port_num);
+
+    frontend::launch(port_num);
 }
 
 void IpcServer::connect() {
@@ -153,72 +142,6 @@ void IpcServer::send_tour(const Tour &tour) {
     asio::write(socket_, asio::buffer(tour_to_json(tour)));
 
     wait_for_ack();
-}
-
-void IpcServer::run() {
-    std::optional<Cities> loaded_cities;
-
-    try {
-        init();
-    } catch (const asio::system_error &) {
-        return;
-    } catch (const std::exception &) {
-        return;
-    }
-
-    try {
-        connect();
-
-        // Build & send once the cities array to LÖVE2D
-        std::println("Load cities");
-        loaded_cities = cities::load();
-
-        std::println("Try sending cities");
-        send_cities(*loaded_cities);
-        std::println("Cities sent");
-    } catch (const std::system_error &e) {
-        std::println(std::cerr, "TCP handshake failed: {}", e.what());
-        return;
-    } catch (const std::exception &e) {
-        std::println(std::cerr, "Failed to load cities: {}", e.what());
-        return;
-    }
-
-    try {
-        std::println("Initialize GA");
-        ga::Ga solver(*loaded_cities);
-
-        std::size_t gen_count = 0;
-        std::size_t stagnant_gens = 0;
-        double best_tour_len = std::numeric_limits<double>::max();
-
-        // Temporary end-condition, later will benchmark/further check
-        while (stagnant_gens < get_config().max_stagnant_gens &&
-               gen_count < get_config().max_gens_count) {
-            std::println("Compute tour. Generation: {}", gen_count);
-            solver.run_gen();
-            gen_count++;
-
-            const Tour &curr_tour = solver.best_tour();
-            double curr_tour_len = tsp::ga::compute_tour_len(curr_tour, *loaded_cities);
-
-            std::println("gen {} len {:.1f} best {:.1f}", gen_count, curr_tour_len, best_tour_len);
-
-            // Tour improved
-            if (curr_tour_len < best_tour_len) {
-                best_tour_len = curr_tour_len;
-                stagnant_gens = 0;
-            } else {
-                stagnant_gens++;
-            }
-
-            send_tour(curr_tour);
-        }
-    } catch (const asio::system_error &e) {
-        std::println(std::cerr, "IPC communication failed: {}", e.what());
-    } catch (const std::exception &e) {
-        std::println(std::cerr, "Failed during GA simulation: {}", e.what());
-    }
 }
 
 } // namespace tsp::ipc

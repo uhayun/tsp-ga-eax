@@ -1,3 +1,4 @@
+#include "tsp_ga_eax/app.hpp"
 #include "tsp_ga_eax/config_loader.hpp"
 #include "tsp_ga_eax/ipc.hpp"
 
@@ -6,9 +7,11 @@
 
 #include <expected>
 #include <iostream>
+#include <optional>
 #include <print>
 #include <stdexcept>
 #include <string>
+#include <system_error>
 
 using namespace tsp;
 
@@ -30,7 +33,7 @@ int main(int argc, char *argv[]) {
 
     try {
         ipc::IpcServer ipc;
-        ipc.run();
+        run_app(ipc);
     } catch (const std::exception &e) {
         std::println(std::cerr, "Error: {}", e.what());
         curl_global_cleanup();
@@ -38,6 +41,5 @@ int main(int argc, char *argv[]) {
     }
 
     curl_global_cleanup();
-
     return 0;
 }

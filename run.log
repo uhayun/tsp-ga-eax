@@ -1,0 +1,592 @@
+File exists and file size matches, skipping
+File exists and file size matches, skipping
+File exists and file size matches, skipping
+File exists and file size matches, skipping
+File exists and file size matches, skipping
+File exists and file size matches, skipping
+File exists and file size matches, skipping
+File exists and file size matches, skipping
+File exists and file size matches, skipping
+File exists and file size matches, skipping
+File exists and file size matches, skipping
+File exists and file size matches, skipping
+File exists and file size matches, skipping
+File exists and file size matches, skipping
+File exists and file size matches, skipping
+File exists and file size matches, skipping
+File exists and file size matches, skipping
+File exists and file size matches, skipping
+File exists and file size matches, skipping
+File exists and file size matches, skipping
+File exists and file size matches, skipping
+File exists and file size matches, skipping
+File exists and file size matches, skipping
+File exists and file size matches, skipping
+File exists and file size matches, skipping
+File exists and file size matches, skipping
+File exists and file size matches, skipping
+File exists and file size matches, skipping
+File exists and file size matches, skipping
+File exists and file size matches, skipping
+File exists and file size matches, skipping
+File exists and file size matches, skipping
+File exists and file size matches, skipping
+File exists and file size matches, skipping
+File exists and file size matches, skipping
+File exists and file size matches, skipping
+File exists and file size matches, skipping
+File exists and file size matches, skipping
+File exists and file size matches, skipping
+File exists and file size matches, skipping
+File exists and file size matches, skipping
+File exists and file size matches, skipping
+File exists and file size matches, skipping
+GEONAMES_USERNAME loaded: true
+IPC server connection listening on port: 35579
+Connected!
+Load cities
+Try sending cities
+Try sending cities to LÖVE2D
+Cities sent
+Initialize GA
+Initial tour 1/50
+Initial tour 2/50
+Initial tour 3/50
+Initial tour 4/50
+Initial tour 5/50
+Initial tour 6/50
+Initial tour 7/50
+Initial tour 8/50
+Initial tour 9/50
+Initial tour 10/50
+Initial tour 11/50
+Initial tour 12/50
+Initial tour 13/50
+Initial tour 14/50
+Initial tour 15/50
+Initial tour 16/50
+Initial tour 17/50
+Initial tour 18/50
+Initial tour 19/50
+Initial tour 20/50
+Initial tour 21/50
+Initial tour 22/50
+Initial tour 23/50
+Initial tour 24/50
+Initial tour 25/50
+Initial tour 26/50
+Initial tour 27/50
+Initial tour 28/50
+Initial tour 29/50
+Initial tour 30/50
+Initial tour 31/50
+Initial tour 32/50
+Initial tour 33/50
+Initial tour 34/50
+Initial tour 35/50
+Initial tour 36/50
+Initial tour 37/50
+Initial tour 38/50
+Initial tour 39/50
+Initial tour 40/50
+Initial tour 41/50
+Initial tour 42/50
+Initial tour 43/50
+Initial tour 44/50
+Initial tour 45/50
+Initial tour 46/50
+Initial tour 47/50
+Initial tour 48/50
+Initial tour 49/50
+Initial tour 50/50
+Compute tour. Generation: 0
+gen 1 len 40045.8 best 179769313486231570814527423731704356798070567525844996598917476803157260780028538760589558632766878171540458953514382464234321326889464182768467546703537516986049910576551282076245490090389328944075868508455133942304583236903222948165808559332123348274797826204144723168738177180919299881250404026184124858368.0
+Try sending tour to LÖVE2D
+Compute tour. Generation: 1
+gen 2 len 40045.8 best 40045.8
+Try sending tour to LÖVE2D
+Compute tour. Generation: 2
+gen 3 len 40045.8 best 40045.8
+Try sending tour to LÖVE2D
+Compute tour. Generation: 3
+gen 4 len 40045.8 best 40045.8
+Try sending tour to LÖVE2D
+Compute tour. Generation: 4
+gen 5 len 40045.8 best 40045.8
+Try sending tour to LÖVE2D
+Compute tour. Generation: 5
+gen 6 len 39704.4 best 40045.8
+Try sending tour to LÖVE2D
+Compute tour. Generation: 6
+gen 7 len 39698.7 best 39704.4
+Try sending tour to LÖVE2D
+Compute tour. Generation: 7
+gen 8 len 39698.7 best 39698.7
+Try sending tour to LÖVE2D
+Compute tour. Generation: 8
+gen 9 len 39698.7 best 39698.7
+Try sending tour to LÖVE2D
+Compute tour. Generation: 9
+gen 10 len 39698.7 best 39698.7
+Try sending tour to LÖVE2D
+Compute tour. Generation: 10
+gen 11 len 39698.7 best 39698.7
+Try sending tour to LÖVE2D
+Compute tour. Generation: 11
+gen 12 len 39524.2 best 39698.7
+Try sending tour to LÖVE2D
+Compute tour. Generation: 12
+gen 13 len 39524.2 best 39524.2
+Try sending tour to LÖVE2D
+Compute tour. Generation: 13
+gen 14 len 39524.2 best 39524.2
+Try sending tour to LÖVE2D
+Compute tour. Generation: 14
+gen 15 len 39524.2 best 39524.2
+Try sending tour to LÖVE2D
+Compute tour. Generation: 15
+gen 16 len 39524.2 best 39524.2
+Try sending tour to LÖVE2D
+Compute tour. Generation: 16
+gen 17 len 39524.2 best 39524.2
+Try sending tour to LÖVE2D
+Compute tour. Generation: 17
+gen 18 len 39524.2 best 39524.2
+Try sending tour to LÖVE2D
+Compute tour. Generation: 18
+gen 19 len 39524.2 best 39524.2
+Try sending tour to LÖVE2D
+Compute tour. Generation: 19
+gen 20 len 39524.2 best 39524.2
+Try sending tour to LÖVE2D
+Compute tour. Generation: 20
+gen 21 len 39524.2 best 39524.2
+Try sending tour to LÖVE2D
+Compute tour. Generation: 21
+gen 22 len 39524.2 best 39524.2
+Try sending tour to LÖVE2D
+Compute tour. Generation: 22
+gen 23 len 39524.2 best 39524.2
+Try sending tour to LÖVE2D
+Compute tour. Generation: 23
+gen 24 len 39524.2 best 39524.2
+Try sending tour to LÖVE2D
+Compute tour. Generation: 24
+gen 25 len 39524.2 best 39524.2
+Try sending tour to LÖVE2D
+Compute tour. Generation: 25
+gen 26 len 39524.2 best 39524.2
+Try sending tour to LÖVE2D
+Compute tour. Generation: 26
+gen 27 len 39524.2 best 39524.2
+Try sending tour to LÖVE2D
+Compute tour. Generation: 27
+gen 28 len 39524.2 best 39524.2
+Try sending tour to LÖVE2D
+Compute tour. Generation: 28
+gen 29 len 39524.2 best 39524.2
+Try sending tour to LÖVE2D
+Compute tour. Generation: 29
+gen 30 len 39524.2 best 39524.2
+Try sending tour to LÖVE2D
+Compute tour. Generation: 30
+gen 31 len 39524.2 best 39524.2
+Try sending tour to LÖVE2D
+Compute tour. Generation: 31
+gen 32 len 39524.2 best 39524.2
+Try sending tour to LÖVE2D
+Compute tour. Generation: 32
+gen 33 len 39524.2 best 39524.2
+Try sending tour to LÖVE2D
+Compute tour. Generation: 33
+gen 34 len 39524.2 best 39524.2
+Try sending tour to LÖVE2D
+Compute tour. Generation: 34
+gen 35 len 39507.4 best 39524.2
+Try sending tour to LÖVE2D
+Compute tour. Generation: 35
+gen 36 len 39507.4 best 39507.4
+Try sending tour to LÖVE2D
+Compute tour. Generation: 36
+gen 37 len 39507.4 best 39507.4
+Try sending tour to LÖVE2D
+Compute tour. Generation: 37
+gen 38 len 39507.4 best 39507.4
+Try sending tour to LÖVE2D
+Compute tour. Generation: 38
+gen 39 len 39507.4 best 39507.4
+Try sending tour to LÖVE2D
+Compute tour. Generation: 39
+gen 40 len 39507.4 best 39507.4
+Try sending tour to LÖVE2D
+Compute tour. Generation: 40
+gen 41 len 39507.4 best 39507.4
+Try sending tour to LÖVE2D
+Compute tour. Generation: 41
+gen 42 len 39507.4 best 39507.4
+Try sending tour to LÖVE2D
+Compute tour. Generation: 42
+gen 43 len 39507.4 best 39507.4
+Try sending tour to LÖVE2D
+Compute tour. Generation: 43
+gen 44 len 39507.4 best 39507.4
+Try sending tour to LÖVE2D
+Compute tour. Generation: 44
+gen 45 len 39507.4 best 39507.4
+Try sending tour to LÖVE2D
+Compute tour. Generation: 45
+gen 46 len 39507.4 best 39507.4
+Try sending tour to LÖVE2D
+Compute tour. Generation: 46
+gen 47 len 39507.4 best 39507.4
+Try sending tour to LÖVE2D
+Compute tour. Generation: 47
+gen 48 len 39507.4 best 39507.4
+Try sending tour to LÖVE2D
+Compute tour. Generation: 48
+gen 49 len 39507.4 best 39507.4
+Try sending tour to LÖVE2D
+Compute tour. Generation: 49
+gen 50 len 39507.4 best 39507.4
+Try sending tour to LÖVE2D
+Compute tour. Generation: 50
+gen 51 len 39470.3 best 39507.4
+Try sending tour to LÖVE2D
+Compute tour. Generation: 51
+gen 52 len 39470.3 best 39470.3
+Try sending tour to LÖVE2D
+Compute tour. Generation: 52
+gen 53 len 39470.3 best 39470.3
+Try sending tour to LÖVE2D
+Compute tour. Generation: 53
+gen 54 len 39470.3 best 39470.3
+Try sending tour to LÖVE2D
+Compute tour. Generation: 54
+gen 55 len 39470.3 best 39470.3
+Try sending tour to LÖVE2D
+Compute tour. Generation: 55
+gen 56 len 39436.4 best 39470.3
+Try sending tour to LÖVE2D
+Compute tour. Generation: 56
+gen 57 len 39436.4 best 39436.4
+Try sending tour to LÖVE2D
+Compute tour. Generation: 57
+gen 58 len 39436.4 best 39436.4
+Try sending tour to LÖVE2D
+Compute tour. Generation: 58
+gen 59 len 39436.4 best 39436.4
+Try sending tour to LÖVE2D
+Compute tour. Generation: 59
+gen 60 len 39314.6 best 39436.4
+Try sending tour to LÖVE2D
+Compute tour. Generation: 60
+gen 61 len 39314.6 best 39314.6
+Try sending tour to LÖVE2D
+Compute tour. Generation: 61
+gen 62 len 39314.6 best 39314.6
+Try sending tour to LÖVE2D
+Compute tour. Generation: 62
+gen 63 len 39314.6 best 39314.6
+Try sending tour to LÖVE2D
+Compute tour. Generation: 63
+gen 64 len 39314.6 best 39314.6
+Try sending tour to LÖVE2D
+Compute tour. Generation: 64
+gen 65 len 39314.6 best 39314.6
+Try sending tour to LÖVE2D
+Compute tour. Generation: 65
+gen 66 len 39314.6 best 39314.6
+Try sending tour to LÖVE2D
+Compute tour. Generation: 66
+gen 67 len 39314.6 best 39314.6
+Try sending tour to LÖVE2D
+Compute tour. Generation: 67
+gen 68 len 39314.6 best 39314.6
+Try sending tour to LÖVE2D
+Compute tour. Generation: 68
+gen 69 len 39314.6 best 39314.6
+Try sending tour to LÖVE2D
+Compute tour. Generation: 69
+gen 70 len 39126.5 best 39314.6
+Try sending tour to LÖVE2D
+Compute tour. Generation: 70
+gen 71 len 39126.5 best 39126.5
+Try sending tour to LÖVE2D
+Compute tour. Generation: 71
+gen 72 len 39126.5 best 39126.5
+Try sending tour to LÖVE2D
+Compute tour. Generation: 72
+gen 73 len 39126.5 best 39126.5
+Try sending tour to LÖVE2D
+Compute tour. Generation: 73
+gen 74 len 39126.5 best 39126.5
+Try sending tour to LÖVE2D
+Compute tour. Generation: 74
+gen 75 len 39126.5 best 39126.5
+Try sending tour to LÖVE2D
+Compute tour. Generation: 75
+gen 76 len 39126.5 best 39126.5
+Try sending tour to LÖVE2D
+Compute tour. Generation: 76
+gen 77 len 39126.5 best 39126.5
+Try sending tour to LÖVE2D
+Compute tour. Generation: 77
+gen 78 len 39126.5 best 39126.5
+Try sending tour to LÖVE2D
+Compute tour. Generation: 78
+gen 79 len 39126.5 best 39126.5
+Try sending tour to LÖVE2D
+Compute tour. Generation: 79
+gen 80 len 39126.5 best 39126.5
+Try sending tour to LÖVE2D
+Compute tour. Generation: 80
+gen 81 len 39126.5 best 39126.5
+Try sending tour to LÖVE2D
+Compute tour. Generation: 81
+gen 82 len 39126.5 best 39126.5
+Try sending tour to LÖVE2D
+Compute tour. Generation: 82
+gen 83 len 39126.5 best 39126.5
+Try sending tour to LÖVE2D
+Compute tour. Generation: 83
+gen 84 len 39126.5 best 39126.5
+Try sending tour to LÖVE2D
+Compute tour. Generation: 84
+gen 85 len 39126.5 best 39126.5
+Try sending tour to LÖVE2D
+Compute tour. Generation: 85
+gen 86 len 39126.5 best 39126.5
+Try sending tour to LÖVE2D
+Compute tour. Generation: 86
+gen 87 len 39056.8 best 39126.5
+Try sending tour to LÖVE2D
+Compute tour. Generation: 87
+gen 88 len 39056.8 best 39056.8
+Try sending tour to LÖVE2D
+Compute tour. Generation: 88
+gen 89 len 39050.8 best 39056.8
+Try sending tour to LÖVE2D
+Compute tour. Generation: 89
+gen 90 len 39050.8 best 39050.8
+Try sending tour to LÖVE2D
+Compute tour. Generation: 90
+gen 91 len 39050.8 best 39050.8
+Try sending tour to LÖVE2D
+Compute tour. Generation: 91
+gen 92 len 39050.8 best 39050.8
+Try sending tour to LÖVE2D
+Compute tour. Generation: 92
+gen 93 len 39050.8 best 39050.8
+Try sending tour to LÖVE2D
+Compute tour. Generation: 93
+gen 94 len 39050.8 best 39050.8
+Try sending tour to LÖVE2D
+Compute tour. Generation: 94
+gen 95 len 39050.8 best 39050.8
+Try sending tour to LÖVE2D
+Compute tour. Generation: 95
+gen 96 len 39050.8 best 39050.8
+Try sending tour to LÖVE2D
+Compute tour. Generation: 96
+gen 97 len 39050.8 best 39050.8
+Try sending tour to LÖVE2D
+Compute tour. Generation: 97
+gen 98 len 39050.8 best 39050.8
+Try sending tour to LÖVE2D
+Compute tour. Generation: 98
+gen 99 len 39050.8 best 39050.8
+Try sending tour to LÖVE2D
+Compute tour. Generation: 99
+gen 100 len 39050.8 best 39050.8
+Try sending tour to LÖVE2D
+Compute tour. Generation: 100
+gen 101 len 39050.8 best 39050.8
+Try sending tour to LÖVE2D
+Compute tour. Generation: 101
+gen 102 len 39050.8 best 39050.8
+Try sending tour to LÖVE2D
+Compute tour. Generation: 102
+gen 103 len 39050.8 best 39050.8
+Try sending tour to LÖVE2D
+Compute tour. Generation: 103
+gen 104 len 39050.8 best 39050.8
+Try sending tour to LÖVE2D
+Compute tour. Generation: 104
+gen 105 len 39050.8 best 39050.8
+Try sending tour to LÖVE2D
+Compute tour. Generation: 105
+gen 106 len 39050.8 best 39050.8
+Try sending tour to LÖVE2D
+Compute tour. Generation: 106
+gen 107 len 39050.8 best 39050.8
+Try sending tour to LÖVE2D
+Compute tour. Generation: 107
+gen 108 len 39050.8 best 39050.8
+Try sending tour to LÖVE2D
+Compute tour. Generation: 108
+gen 109 len 39050.8 best 39050.8
+Try sending tour to LÖVE2D
+Compute tour. Generation: 109
+gen 110 len 39050.8 best 39050.8
+Try sending tour to LÖVE2D
+Compute tour. Generation: 110
+gen 111 len 39050.8 best 39050.8
+Try sending tour to LÖVE2D
+Compute tour. Generation: 111
+gen 112 len 39050.8 best 39050.8
+Try sending tour to LÖVE2D
+Compute tour. Generation: 112
+gen 113 len 39050.8 best 39050.8
+Try sending tour to LÖVE2D
+Compute tour. Generation: 113
+gen 114 len 39050.8 best 39050.8
+Try sending tour to LÖVE2D
+Compute tour. Generation: 114
+gen 115 len 39050.8 best 39050.8
+Try sending tour to LÖVE2D
+Compute tour. Generation: 115
+gen 116 len 39050.8 best 39050.8
+Try sending tour to LÖVE2D
+Compute tour. Generation: 116
+gen 117 len 39050.8 best 39050.8
+Try sending tour to LÖVE2D
+Compute tour. Generation: 117
+gen 118 len 39050.8 best 39050.8
+Try sending tour to LÖVE2D
+Compute tour. Generation: 118
+gen 119 len 39050.8 best 39050.8
+Try sending tour to LÖVE2D
+Compute tour. Generation: 119
+gen 120 len 39050.8 best 39050.8
+Try sending tour to LÖVE2D
+Compute tour. Generation: 120
+gen 121 len 38915.0 best 39050.8
+Try sending tour to LÖVE2D
+Compute tour. Generation: 121
+gen 122 len 38915.0 best 38915.0
+Try sending tour to LÖVE2D
+Compute tour. Generation: 122
+gen 123 len 38915.0 best 38915.0
+Try sending tour to LÖVE2D
+Compute tour. Generation: 123
+gen 124 len 38915.0 best 38915.0
+Try sending tour to LÖVE2D
+Compute tour. Generation: 124
+gen 125 len 38915.0 best 38915.0
+Try sending tour to LÖVE2D
+Compute tour. Generation: 125
+gen 126 len 38915.0 best 38915.0
+Try sending tour to LÖVE2D
+Compute tour. Generation: 126
+gen 127 len 38915.0 best 38915.0
+Try sending tour to LÖVE2D
+Compute tour. Generation: 127
+gen 128 len 38915.0 best 38915.0
+Try sending tour to LÖVE2D
+Compute tour. Generation: 128
+gen 129 len 38915.0 best 38915.0
+Try sending tour to LÖVE2D
+Compute tour. Generation: 129
+gen 130 len 38915.0 best 38915.0
+Try sending tour to LÖVE2D
+Compute tour. Generation: 130
+gen 131 len 38915.0 best 38915.0
+Try sending tour to LÖVE2D
+Compute tour. Generation: 131
+gen 132 len 38915.0 best 38915.0
+Try sending tour to LÖVE2D
+Compute tour. Generation: 132
+gen 133 len 38915.0 best 38915.0
+Try sending tour to LÖVE2D
+Compute tour. Generation: 133
+gen 134 len 38915.0 best 38915.0
+Try sending tour to LÖVE2D
+Compute tour. Generation: 134
+gen 135 len 38915.0 best 38915.0
+Try sending tour to LÖVE2D
+Compute tour. Generation: 135
+gen 136 len 38915.0 best 38915.0
+Try sending tour to LÖVE2D
+Compute tour. Generation: 136
+gen 137 len 38915.0 best 38915.0
+Try sending tour to LÖVE2D
+Compute tour. Generation: 137
+gen 138 len 38915.0 best 38915.0
+Try sending tour to LÖVE2D
+Compute tour. Generation: 138
+gen 139 len 38915.0 best 38915.0
+Try sending tour to LÖVE2D
+Compute tour. Generation: 139
+gen 140 len 38915.0 best 38915.0
+Try sending tour to LÖVE2D
+Compute tour. Generation: 140
+gen 141 len 38915.0 best 38915.0
+Try sending tour to LÖVE2D
+Compute tour. Generation: 141
+gen 142 len 38915.0 best 38915.0
+Try sending tour to LÖVE2D
+Compute tour. Generation: 142
+gen 143 len 38915.0 best 38915.0
+Try sending tour to LÖVE2D
+Compute tour. Generation: 143
+gen 144 len 38915.0 best 38915.0
+Try sending tour to LÖVE2D
+Compute tour. Generation: 144
+gen 145 len 38915.0 best 38915.0
+Try sending tour to LÖVE2D
+Compute tour. Generation: 145
+gen 146 len 38915.0 best 38915.0
+Try sending tour to LÖVE2D
+Compute tour. Generation: 146
+gen 147 len 38915.0 best 38915.0
+Try sending tour to LÖVE2D
+Compute tour. Generation: 147
+gen 148 len 38915.0 best 38915.0
+Try sending tour to LÖVE2D
+Compute tour. Generation: 148
+gen 149 len 38915.0 best 38915.0
+Try sending tour to LÖVE2D
+Compute tour. Generation: 149
+gen 150 len 38915.0 best 38915.0
+Try sending tour to LÖVE2D
+Compute tour. Generation: 150
+gen 151 len 38915.0 best 38915.0
+Try sending tour to LÖVE2D
+Compute tour. Generation: 151
+gen 152 len 38915.0 best 38915.0
+Try sending tour to LÖVE2D
+Compute tour. Generation: 152
+gen 153 len 38915.0 best 38915.0
+Try sending tour to LÖVE2D
+Compute tour. Generation: 153
+gen 154 len 38915.0 best 38915.0
+Try sending tour to LÖVE2D
+Compute tour. Generation: 154
+gen 155 len 38915.0 best 38915.0
+Try sending tour to LÖVE2D
+Compute tour. Generation: 155
+gen 156 len 38915.0 best 38915.0
+Try sending tour to LÖVE2D
+Compute tour. Generation: 156
+gen 157 len 38915.0 best 38915.0
+Try sending tour to LÖVE2D
+Compute tour. Generation: 157
+gen 158 len 38915.0 best 38915.0
+Try sending tour to LÖVE2D
+Compute tour. Generation: 158
+gen 159 len 38915.0 best 38915.0
+Try sending tour to LÖVE2D
+Compute tour. Generation: 159
+gen 160 len 38915.0 best 38915.0
+Try sending tour to LÖVE2D
+Compute tour. Generation: 160
+gen 161 len 38915.0 best 38915.0
+Try sending tour to LÖVE2D
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   Lua started!
+Connecting to port: 42681
+Cities valid!300
+Map requesting begins
+Map request done: status=200 bytes=188829
+Map valid!
+Done loading
+1st tour received!

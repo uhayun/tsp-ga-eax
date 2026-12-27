@@ -38,7 +38,7 @@ Tour build_greedy_tour(const Cities &cities, std::mt19937_64 &rng) {
     for (std::size_t i = 1; i < num_cities; i++) {
         std::size_t curr_city_idx = tour.back();
 
-        double best_dist = std::numeric_limits<double>::infinity();
+        auto best_dist = std::numeric_limits<double>::infinity();
         std::size_t nearest_city_idx = 0;
         bool found_next = false;
 
@@ -48,7 +48,7 @@ Tour build_greedy_tour(const Cities &cities, std::mt19937_64 &rng) {
                 continue;
             }
 
-            double dist = compute_haversine_distance(cities[curr_city_idx], cities[cand_city_idx]);
+            double dist = length::compute_dist(cities[curr_city_idx], cities[cand_city_idx]);
 
             if (dist < best_dist) {
                 best_dist = dist;
@@ -81,21 +81,17 @@ void improve_tour(Tour &tour, const Cities &cities) {
 
         for (std::size_t i = 0; i < num_cities - 1; i++) {
             for (std::size_t j = i + 1; j < num_cities; j++) {
-                // Edge 1's cities
                 std::size_t edge1_a = tour[i];
                 std::size_t edge1_b = tour[(i + 1) % num_cities];
 
-                // Edge 2's cities
                 std::size_t edge2_a = tour[j];
                 std::size_t edge2_b = tour[(j + 1) % num_cities];
 
-                const double before_dist =
-                    compute_haversine_distance(cities[edge1_a], cities[edge1_b]) +
-                    compute_haversine_distance(cities[edge2_a], cities[edge2_b]);
+                const double before_dist = length::compute_dist(cities[edge1_a], cities[edge1_b]) +
+                                           length::compute_dist(cities[edge2_a], cities[edge2_b]);
 
-                const double after_dist =
-                    compute_haversine_distance(cities[edge1_a], cities[edge2_a]) +
-                    compute_haversine_distance(cities[edge1_b], cities[edge2_b]);
+                const double after_dist = length::compute_dist(cities[edge1_a], cities[edge2_a]) +
+                                          length::compute_dist(cities[edge1_b], cities[edge2_b]);
 
                 if (after_dist < before_dist) {
                     std::ranges::reverse(tour.begin() + i + 1, tour.begin() + j + 1);
@@ -108,7 +104,7 @@ void improve_tour(Tour &tour, const Cities &cities) {
 
 } // namespace
 
-// Builds initial population of POP_SIZE tours,
+// Builds initial population of `POP_SIZE` tours,
 // each constructed greedily then improved with a search heuristic
 void Ga::build_init_pop() {
     pop.reserve(get_config().pop_size);
@@ -121,8 +117,7 @@ void Ga::build_init_pop() {
     }
 }
 
-// Selects the shortest (best) tour from a set of NUM_CANDS candidates
-// using tournament selection
+// Tournament-selects the shortest (best) tour from a set of `NUM_CANDS` candidates
 std::size_t Ga::select_tour(const std::size_t NUM_CANDS) {
     assert(!pop.empty());
 
@@ -150,7 +145,7 @@ Ga::Ga(const Cities &cities) : cities(cities), rng(std::random_device{}()) {
     fitness_scores.reserve(pop.size());
 
     for (const auto &tour : pop) {
-        fitness_scores.push_back(compute_tour_len(tour, cities));
+        fitness_scores.push_back(length::compute_tour_len(tour, cities));
     }
 }
 
@@ -175,7 +170,7 @@ void Ga::run_gen() {
 
     for (std::size_t i = 0; i < get_config().num_children; i++) {
         Tour child = eax::crossover(cycles, edges_a, cities, weights, half_edge_counts, rng);
-        const double len = compute_tour_len(child, cities);
+        const double len = length::compute_tour_len(child, cities);
 
         if (len < best_len) {
             best_len = len;
@@ -191,9 +186,38 @@ void Ga::run_gen() {
     pop[parent_a_idx] = std::move(best_child);
 }
 
-const Tour &Ga::best_tour() const {
+const Tour &Ga::shortest_tour() const {
     return pop[std::ranges::distance(fitness_scores.begin(),
                                      std::ranges::min_element(fitness_scores))];
+}
+
+void Ga::run(const std::function<void(const Tour &)> &on_gen) {
+    std::println("Running the GA");
+
+    std::size_t gen_count = 0;
+    std::size_t consecutive_non_improving_gens = 0;
+    auto shortest_tour_len = std::numeric_limits<double>::max();
+
+    while (consecutive_non_improving_gens < get_config().max_consecutive_non_improving_gens &&
+           gen_count < get_config().max_gens_count) {
+        run_gen();
+        gen_count++;
+
+        const Tour &tour = shortest_tour();
+        const double tour_len = length::compute_tour_len(tour, cities);
+
+        if (tour_len < shortest_tour_len) {
+            shortest_tour_len = tour_len;
+            consecutive_non_improving_gens = 0;
+        } else {
+            consecutive_non_improving_gens++;
+        }
+
+        std::println("Generation: {}. Current tour length: {:.1f}. Best tour's length: {:.1f}",
+                     gen_count, tour_len, shortest_tour_len);
+
+        on_gen(tour);
+    }
 }
 
 } // namespace tsp::ga

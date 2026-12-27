@@ -20,7 +20,7 @@
 
 namespace tsp::ga::eax::detail {
 
-constexpr int MAX_CONSECUTIVE_STAGNANT_ITERS = 20;
+constexpr int MAX_CONSECUTIVE_NON_IMPROVING_ITERS = 20;
 constexpr int MAX_FROZEN_ITERS = 10;
 
 std::size_t EdgeHash::operator()(const Edge &edge) const noexcept {
@@ -234,7 +234,8 @@ std::vector<std::size_t> improve_e_set(std::size_t anchor_cycle_idx,
                                        const std::vector<std::size_t> &initial_cycles_indices,
                                        const std::vector<int> &shared_cities_total,
                                        const std::vector<std::vector<int>> &shared_cities_between,
-                                       const int max_stagnant_iters, const int max_frozen_iters) {
+                                       const int max_consecutive_non_improving_iters,
+                                       const int max_frozen_iters) {
     const std::size_t num_cycles = shared_cities_total.size();
 
     // "Freeze" cycle when flipped for 10 iterations, preventing it from being immediately flipped
@@ -285,10 +286,10 @@ std::vector<std::size_t> improve_e_set(std::size_t anchor_cycle_idx,
     }
 
     std::vector<bool> best_is_used = is_used;
-    int consecutive_stagnant_iter_count = 0;
-    int best_conflicting_cities_count = conflicting_cities_count; // The lower - the better
+    int consecutive_non_improving_iter_count = 0;
+    int best_conflicting_cities_count = conflicting_cities_count; // Lower is better
 
-    while (consecutive_stagnant_iter_count < max_stagnant_iters) {
+    while (consecutive_non_improving_iter_count < max_consecutive_non_improving_iters) {
 
         // Update freeze-iterations passed each iteration for all cycles
         for (std::size_t i = 0; i < num_cycles; i++) {
@@ -346,13 +347,13 @@ std::vector<std::size_t> improve_e_set(std::size_t anchor_cycle_idx,
 
         // Check if iteration set new record for lowest (best) conflictingCitiesCount
         if (conflicting_cities_count < best_conflicting_cities_count) {
-            consecutive_stagnant_iter_count = 0;
+            consecutive_non_improving_iter_count = 0;
             best_conflicting_cities_count = conflicting_cities_count;
             best_is_used = is_used;
         }
 
         else {
-            consecutive_stagnant_iter_count++;
+            consecutive_non_improving_iter_count++;
         }
     }
 
@@ -410,15 +411,13 @@ ESet select_e_set(const AbCycles &cycles, const AbCycleWeights &weights,
 
     std::vector<std::size_t> best_indices = improve_e_set(
         anchor_cycle_idx, initial_cycles_indices, weights.shared_cities_total,
-        weights.shared_cities_between, MAX_CONSECUTIVE_STAGNANT_ITERS, MAX_FROZEN_ITERS);
+        weights.shared_cities_between, MAX_CONSECUTIVE_NON_IMPROVING_ITERS, MAX_FROZEN_ITERS);
 
     return best_indices;
 }
 
-EdgeSet build_initial_offspring_edges(
-    const Edges &edges_a,
-    const AbCycles &cycles,
-    const ESet &e_set) {
+EdgeSet build_initial_offspring_edges(const Edges &edges_a, const AbCycles &cycles,
+                                      const ESet &e_set) {
     EdgeSet initial_offspring_edges = build_edge_set(edges_a);
 
     for (const auto cycle_idx : e_set) {
@@ -544,10 +543,10 @@ Edges merge_subtours_to_tour(Subtours subtours, const Cities &cities) {
                     const Edge edge4_b = {edge1.to, edge2.from};
 
                     // Compute edges 3&4's combined distance cost for later comparasion
-                    const double link_cost1 = tsp::ga::compute_edge_len(edge3_a, cities) +
-                                              tsp::ga::compute_edge_len(edge4_a, cities);
-                    const double link_cost2 = tsp::ga::compute_edge_len(edge3_b, cities) +
-                                              tsp::ga::compute_edge_len(edge4_b, cities);
+                    const double link_cost1 = tsp::ga::length::compute_edge_len(edge3_a, cities) +
+                                              tsp::ga::length::compute_edge_len(edge4_a, cities);
+                    const double link_cost2 = tsp::ga::length::compute_edge_len(edge3_b, cities) +
+                                              tsp::ga::length::compute_edge_len(edge4_b, cities);
 
                     // Smallest distance cost of edges 3&4 to be linked to "subtours"
                     double link_cost;
@@ -569,8 +568,8 @@ Edges merge_subtours_to_tour(Subtours subtours, const Cities &cities) {
                     }
 
                     // Smallest distance cost of edges 1&2 to be cut from `subtours`
-                    const double cut_cost =
-                        tsp::ga::compute_edge_len(edge1, cities) + tsp::ga::compute_edge_len(edge2, cities);
+                    const double cut_cost = tsp::ga::length::compute_edge_len(edge1, cities) +
+                                            tsp::ga::length::compute_edge_len(edge2, cities);
 
                     const double cost_change = link_cost - cut_cost;
 
@@ -686,8 +685,8 @@ InitCrossoverResult init_crossover(const Tour &parent_a, const Tour &parent_b,
 }
 
 Tour crossover(const AbCycles &cycles, const Edges &edges_a, const Cities &cities,
-               const AbCycleWeights &weights, const std::vector<std::size_t> &cycle_half_edge_counts,
-               std::mt19937_64 &rng) {
+               const AbCycleWeights &weights,
+               const std::vector<std::size_t> &cycle_half_edge_counts, std::mt19937_64 &rng) {
 
     // Step 3: select a subset (E-set) of AB-cycles to form the E-set for the crossover operation
     const ESet e_set = select_e_set(cycles, weights, cycle_half_edge_counts, rng);
