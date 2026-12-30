@@ -5,6 +5,7 @@
 #include <cstdint>
 #include <expected>
 #include <string>
+#include <string_view>
 
 namespace tsp {
 
@@ -15,6 +16,7 @@ constexpr std::size_t DEFAULT_POP_SIZE = 50;
 constexpr std::size_t DEFAULT_NUM_CHILDREN = 10;
 constexpr std::size_t DEFAULT_MAX_GENS_COUNT = 1000;
 constexpr std::size_t DEFAULT_MAX_NON_IMPROVING_GENS = 40;
+constexpr std::string_view DEFAULT_PROXY_URL = "http://localhost:8080";
 
 } // namespace
 
@@ -24,6 +26,7 @@ struct Config {
     std::size_t num_children = DEFAULT_NUM_CHILDREN; // Several children a parent-pair, keeping the shortest (best)
     std::size_t max_gens_count = DEFAULT_MAX_GENS_COUNT;
     std::size_t max_consecutive_non_improving_gens = DEFAULT_MAX_NON_IMPROVING_GENS;
+    std::string proxy_url{DEFAULT_PROXY_URL};
 };
 
 // Loads TOML configuration, applies CLI overrides, and validates the result

@@ -3,11 +3,9 @@
 #include "tsp_ga_eax/ipc.hpp"
 
 #include <curl/curl.h>
-#include <dotenv/dotenv.hpp>
 
 #include <expected>
 #include <iostream>
-#include <optional>
 #include <print>
 #include <stdexcept>
 #include <string>
@@ -16,8 +14,6 @@
 using namespace tsp;
 
 int main(int argc, char *argv[]) {
-    dotenv::load(".env");
-
     // Load configuration: defaults -> config.toml -> CLI overrides, then validate
     const std::expected<Config, std::string> config = ConfigLoader{}.load(argc, argv);
     if (!config) {
@@ -25,9 +21,6 @@ int main(int argc, char *argv[]) {
         return 1;
     }
     set_config(*config);
-
-    const auto username = dotenv::get<std::string>("GEONAMES_USERNAME");
-    std::println("GEONAMES_USERNAME loaded: {}", username.has_value());
 
     curl_global_init(CURL_GLOBAL_DEFAULT);
 

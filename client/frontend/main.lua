@@ -13,7 +13,7 @@ function love.load(arg)
     ipc.set_nonblocking()
 
     local view = map.get_view(cities_coords)
-    MAP_IMG = assert(map.fetch(map.build_url(cities_coords, view)))
+    MAP_IMG = assert(map.fetch(arg[2], cities_coords, view))
     print("Map valid!")
 
     SCALE, OFFSET_X, OFFSET_Y = map.get_map_placement(MAP_IMG)

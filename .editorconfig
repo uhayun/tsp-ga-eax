@@ -17,6 +17,10 @@ trim_trailing_whitespace = false
 [*.json]
 indent_size = 2
 
+# Go: indented with tabs, matching gofmt
+[{*.go,go.mod}]
+indent_style = tab
+
 # YAML (.clang-format): indented 2 spaces
 [.clang-format]
 indent_size = 2

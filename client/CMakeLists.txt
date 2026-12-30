@@ -41,10 +41,6 @@ FetchContent_Declare(cli11
     GIT_TAG        v2.4.2
     GIT_SHALLOW    TRUE)
 
-FetchContent_Declare(dotenv
-    GIT_REPOSITORY https://github.com/ayush272002/dotenv.git
-    GIT_TAG        v1.0.2)
-
 FetchContent_Declare(glaze
     GIT_REPOSITORY https://github.com/stephenberry/glaze.git
     GIT_TAG        v8.0.0
@@ -68,7 +64,7 @@ else ()
     message(FATAL_ERROR "Unsupported OS: ${CMAKE_SYSTEM_NAME}. We support Windows, macOS, and Linux based OSs")
 endif ()
 
-FetchContent_MakeAvailable(asio boost curl dotenv json glaze cli11 love)
+FetchContent_MakeAvailable(asio boost curl json glaze cli11 love)
 
 add_executable(tsp_solver
     backend/src/main.cpp backend/src/crossover.cpp backend/src/config_loader.cpp backend/src/distance.cpp backend/src/app.cpp
@@ -112,7 +108,6 @@ target_link_libraries(tsp_solver PRIVATE
     Boost::container_hash
     CLI11::CLI11
     CURL::libcurl
-    dotenv
     glaze::glaze
     nlohmann_json::nlohmann_json
 )
@@ -127,20 +122,22 @@ if (WIN32 AND CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
     target_link_libraries(tsp_solver PRIVATE stdc++exp)
 endif ()
 
-# Copies Lua frontend files next to the executable so the C++ backend can launch it
+# Copies runtime configuration, Lua frontend, assets, and dependencies next to the executable
 add_custom_target(copy_frontend ALL
+    COMMAND ${CMAKE_COMMAND} -E copy_if_different
+        "${CMAKE_SOURCE_DIR}/config.toml"
+        "$<TARGET_FILE_DIR:tsp_solver>/config.toml"
     COMMAND ${CMAKE_COMMAND} -E copy_directory
-        ${CMAKE_SOURCE_DIR}/frontend
-        $<TARGET_FILE_DIR:tsp_solver>/src/frontend
+        "${CMAKE_SOURCE_DIR}/frontend"
+        "$<TARGET_FILE_DIR:tsp_solver>/src/frontend"
     COMMAND ${CMAKE_COMMAND} -E copy_directory
-        ${CMAKE_SOURCE_DIR}/assets
-        $<TARGET_FILE_DIR:tsp_solver>/src/frontend/assets
-    COMMAND ${CMAKE_COMMAND} -E copy
-        ${CMAKE_SOURCE_DIR}/vendor/json-lua/json.lua
-        $<TARGET_FILE_DIR:tsp_solver>/src/frontend/json.lua
-    COMMAND ${CMAKE_COMMAND} -E copy_directory
-        ${CMAKE_SOURCE_DIR}/vendor/sha1
-        $<TARGET_FILE_DIR:tsp_solver>/src/frontend/sha1)
+        "${CMAKE_SOURCE_DIR}/assets"
+        "$<TARGET_FILE_DIR:tsp_solver>/src/frontend/assets"
+    COMMAND ${CMAKE_COMMAND} -E copy_if_different
+        "${CMAKE_SOURCE_DIR}/vendor/json-lua/json.lua"
+        "$<TARGET_FILE_DIR:tsp_solver>/src/frontend/json.lua"
+    COMMENT "Copying runtime config and Lua frontend files to output directory"
+)
 add_dependencies(tsp_solver copy_frontend)
 
 include(ExternalProject)

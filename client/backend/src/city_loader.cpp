@@ -3,7 +3,6 @@
 #include "tsp_ga_eax/config_loader.hpp"
 
 #include <curl/curl.h>
-#include <dotenv/dotenv.hpp>
 #include <nlohmann/json.hpp>
 
 #include <cstddef>
@@ -38,15 +37,8 @@ Cities load() {
 
     std::string response;
 
-    const std::string geonames_username =
-        dotenv::get<std::string>("GEONAMES_USERNAME").value_or("");
-    if (geonames_username.empty()) {
-        throw std::runtime_error("GEONAMES_USERNAME environment variable is not set\n");
-    }
-
-    const std::string url = std::format("https://secure.geonames.org/searchJSON"
-                                        "?country=US&featureClass=P&maxRows={}&username={}",
-                                        get_config().num_cities, geonames_username);
+    const std::string url =
+        std::format("{}/v1/cities?count={}", get_config().proxy_url, get_config().num_cities);
 
     curl_easy_setopt(curl.get(), CURLOPT_URL, url.c_str());
     curl_easy_setopt(curl.get(), CURLOPT_WRITEFUNCTION, curl_write_cb);
@@ -78,16 +70,12 @@ Cities load() {
     Cities loaded_cities;
 
     try {
-        auto data = Json::parse(response);
-        if (!data.contains("geonames") || !data.at("geonames").is_array()) {
-            throw std::runtime_error(R"(Invalid response format:
-            "GeoNames" key not found or is not an array\n)");
-        }
+        const auto data = Json::parse(response);
 
-        for (const auto &city : data.at("geonames")) {
+        for (const auto &city : data.at("cities")) {
             loaded_cities.push_back({
-                .lat = std::stod(city.at("lat").get<std::string>()),
-                .lng = std::stod(city.at("lng").get<std::string>()),
+                .lat = city.at("lat").get<double>(),
+                .lng = city.at("lng").get<double>(),
             });
         }
     } catch (const Json::parse_error &e) {

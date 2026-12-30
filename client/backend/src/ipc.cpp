@@ -25,7 +25,7 @@ namespace {
 using Json = nlohmann::json;
 using namespace std::chrono_literals;
 
-constexpr std::chrono::seconds ACK_TIMEOUT = 10s;
+constexpr std::chrono::seconds ACK_TIMEOUT = 20s; // Longer than the proxy's 15s map fetch timeout
 constexpr std::chrono::seconds LOVE2D_CONN_TIMEOUT = 10s;
 
 // Shapes a collection of cities into a JSON array,

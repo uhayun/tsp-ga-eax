@@ -3,3 +3,4 @@ pop_size = 50
 num_children = 10 # Several children a parent-pair, keeping the shortest (best)
 max_gens_count = 1000
 max_consecutive_non_improving_gens = 40
+proxy_url = "http://localhost:8080" # Replace with the deployed proxy's URL, without a trailing slash

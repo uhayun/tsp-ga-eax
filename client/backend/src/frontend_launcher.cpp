@@ -3,6 +3,8 @@
 
 #include "tsp_ga_eax/frontend_launcher.hpp"
 
+#include "tsp_ga_eax/config_loader.hpp"
+
 #include <whereami++.hpp>
 
 #include <cstdlib>
@@ -31,6 +33,8 @@ void launch(const unsigned short PORT_NUM) {
     path bin_dir = path(whereami::executable_path()).parent_path(); // Program folder
     path lua_dir = bin_dir / "src/frontend";                        // Lua folder
 
+    const std::string &proxy_url = get_config().proxy_url;
+
     auto love2d_path_exists = [&] {
         if (!std::filesystem::exists(love2d_path)) {
             throw std::runtime_error(std::format("Failed to launch LÖVE2D frontend: {} not found",
@@ -43,8 +47,9 @@ void launch(const unsigned short PORT_NUM) {
     love2d_path = bin_dir / "love.exe";
     love2d_path_exists();
 
-    std::wstring cmd = std::format(L"\"{}\" \"{}\" {}", love2d_path.wstring(), lua_dir.wstring(),
-                                   std::to_wstring(PORT_NUM));
+    std::wstring cmd =
+        std::format(L"\"{}\" \"{}\" {} \"{}\"", love2d_path.wstring(), lua_dir.wstring(),
+                    std::to_wstring(PORT_NUM), std::wstring(proxy_url.begin(), proxy_url.end()));
 
     // `CreateProcessW()1`'s configuration
     STARTUPINFOW si = {
@@ -54,7 +59,7 @@ void launch(const unsigned short PORT_NUM) {
     ZeroMemory(&pi, sizeof(pi)); // Remove garbage data from RAM to prevent bugs & crashes
 
     if (!CreateProcessW(nullptr,    // Omitted app name
-                        cmd.data(), // Launch command <LÖVE2D path, Lua directory, arg>
+                        cmd.data(), // Launch command <LÖVE2D path, Lua directory, args>
                         nullptr,    // Main container cannot be inherited by child processes
                         nullptr,    // Execution engine cannot be inherited by child processes
                         FALSE,      // Starts fresh - no inherited handles
@@ -96,7 +101,8 @@ void launch(const unsigned short PORT_NUM) {
           love2d_path.c_str(), // argv[0]: program name (LÖVE2D)
           lua_dir.c_str(),     // argv[1]: Lua directory folder
           std::to_string(PORT_NUM)
-              .c_str(), // argv[2]: port number - gets loaded in "arg" in love.load(arg)
+              .c_str(),      // argv[2]: port number - gets loaded in "arg" in love.load(arg)
+          proxy_url.c_str(), // argv[3]: proxy URL - gets loaded in "arg" in love.load(arg)
           static_cast<char *>(nullptr)); // Terminate argument list
 
     // Terminate child process if execl() fails to launch LÖVE2D

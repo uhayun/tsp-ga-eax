@@ -4,7 +4,7 @@
 
 namespace tsp::cities {
 
-// Fetches NUM_CITIES populated, US places from GeoNames API,
+// Fetches `num_cities` populated, US places from the proxy,
 // and returns their coordinates
 Cities load();
 

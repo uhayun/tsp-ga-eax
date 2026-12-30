@@ -6,4 +6,4 @@
 *.cmd text eol=crlf
 
 # GitHub: don't count vendored code in the repo's language stats
-vendor/** linguist-vendored
+client/vendor/** linguist-vendored

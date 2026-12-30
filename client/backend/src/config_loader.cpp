@@ -146,6 +146,10 @@ std::expected<void, std::string> ConfigLoader::validate(const Config &config) co
         return std::unexpected("max_non_improving_gens must be 1-100");
     }
 
+    if (config.proxy_url.empty() || config.proxy_url.ends_with('/')) {
+        return std::unexpected("proxy_url must be set, without a trailing slash");
+    }
+
     return {};
 }
 
